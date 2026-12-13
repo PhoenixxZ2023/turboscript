@@ -1,5 +1,7 @@
 """Validação local em um contêiner descartável, sem acesso à rede."""
 import hashlib
+import secrets
+from unittest.mock import patch
 from pathlib import Path
 import pwd
 import subprocess
@@ -26,6 +28,21 @@ class Gestor(unittest.TestCase):
         self.assertNotIn('VMESS',tela)
         self.assertIn('DISCO',t.diagnostico('1'))
         self.assertIn('SWAP',t.diagnostico('2'))
+
+    def test_navegacao(self):
+        processo = subprocess.run([sys.executable, '-I', '-B', t.__file__], text=True,
+            input='1\n4\n\n0\n2\n1\n\n00\n10\n1\n\n0\n0\n',
+            capture_output=True, timeout=12, check=True)
+        self.assertIn('DISCO /',processo.stdout)
+        self.assertIn('SHA-256 LOCAL',processo.stdout)
+
+    def test_servicos(self):
+        with patch.object(t,'unidade',return_value={'LoadState':'loaded','ActiveState':'active'}), \
+             patch.object(t,'comando') as cmd, patch.object(t,'ler',return_value='0'):
+            self.assertIn('CONSULTA', t.gerenciar('1'))
+            self.assertEqual(t.gerenciar('4'), t.CANCELADO)
+            cmd.assert_not_called()
+        self.assertRaises(KeyError,t.gerenciar,'../../../')
 
     def test_arquivos(self):
         self.assertEqual(t.verificar(Path('/nao-existe'))[:5], 'PASTA')
@@ -69,6 +86,17 @@ class Integracao(unittest.TestCase):
         t.alterar(nome,'somar',5)
         self.assertEqual(t.localizar(nome),(t.validade(20),'bloqueada'))
         self.assertRaises(t.Falha,t.alterar,'root','bloquear')
+        # Senha aleatória efêmera apenas no contêiner, nunca passada por argumento ou log.
+        subprocess.run(['/usr/sbin/chpasswd'], input=nome+':'+secrets.token_urlsafe(32)+'\n',
+                       text=True, capture_output=True, check=True)
+        self.assertIn('ATIVA',t.alterar(nome,'liberar'))
+        self.assertEqual(t.localizar(nome),(t.validade(20),'ativa'))
+        def expiracao():
+            return next(l.split(':',1)[1].strip() for l in t.comando('/usr/bin/chage','-l',nome).splitlines()
+                        if l.startswith('Account expires'))
+        self.assertEqual(expiracao(),t.validade(20).strftime('%b %d, %Y'))
+        self.assertIn('BLOQUEADA',t.alterar(nome,'bloquear'))
+        self.assertEqual(expiracao(),'Jan 02, 1970')
         t.alterar(nome,'remover')
         self.assertRaises(KeyError,pwd.getpwnam,nome)
         self.assertEqual(antes,hashlib.sha256(pam.read_bytes()).digest())
