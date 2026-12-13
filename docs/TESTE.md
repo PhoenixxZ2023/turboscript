@@ -32,12 +32,18 @@ Para imprimir uma tela sem navegar, acrescente `--resumo`. Digite 0 ou 00 para s
 
 | Opção | Resultado do teste |
 |---|---|
-| 02 | CPU, memória e espaço em disco |
-| 03 | Memória usada sem limpeza de cache |
-| 06 | Totais de usuários e sessões SSH ativos registrados no systemd-logind, quando disponíveis. Sessões sem registro, como certos túneis SSH, podem ficar de fora. |
-| 09 | Arquivos da pré-release para a arquitetura detectada |
-| 10 | Verificação do manifesto embutido, sem baixar arquivos ou executar atualizações |
-| 01, 04, 07, 08 | Avisos de ações desativadas |
+| 01 | Criar, editar, renovar, bloquear e excluir cadastros fictícios. Não digite dados pessoais. O programa não pede senhas. |
+| 02 | Dados reais da VPS na opção 06. A opção 04 consulta o controle de congestionamento TCP. |
+| 03 | Memória em uso, sem limpeza de cache |
+| 04 e 08 | Desinstalação e início automático desativados |
+| 06 | Contagem de sessões SSH registradas no systemd-logind, quando disponível. Pode excluir túneis sem sessão registrada. |
+| 07 | Consulta de swap, tráfego acumulado, fuso horário, configuração TCP e recursos da VPS |
+| 09 | Simulação dos estados de protocolos em memória. Os itens 20, 23 e 26 abrem ferramentas ou consultas. |
+| 10 | Conferência do manifesto, catálogo da arquitetura e verificação de arquivos locais por SHA-256 |
+
+**As alterações simuladas são descartadas ao sair.** Use 00 para voltar e P ou A para trocar de página quando o menu exceder a altura do terminal. Para testar, entre em 01, escolha 01, crie uma conta fictícia, pressione Enter para usar 30 dias e depois confira a lista em 04.
+
+Para verificar downloads, coloque os executáveis da [pré-release](https://github.com/PhoenixxZ2023/turboscript/releases/tag/binarios-v1) em uma pasta chamada `binarios-v1` no diretório em que iniciar o programa. Selecione 10 e depois 03. O programa lê os arquivos, verifica os hashes e informa os ausentes ou divergentes sem executá-los. Nomes técnicos e nomes digitados preservam maiúsculas e minúsculas.
 
 A execução não exige acesso à rede. Nenhuma opção deste diagnóstico instala serviços ou altera a VPS. O script não substitui o comando menu.
 
