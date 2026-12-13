@@ -1,0 +1,35 @@
+name: Validar gestor no Ubuntu 22.04
+on:
+  push:
+    branches: [entrega/gestor]
+permissions:
+  contents: read
+jobs:
+  integracao:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gestor
+            turboscript.py
+            TurboScript-teste.py
+          sparse-checkout-cone-mode: false
+      - name: Conferir arquivo gerado
+        run: |
+          python3 -I -B gestor/base.py
+          git diff --exit-code -- turboscript.py
+      - name: Preparar contêiner descartável
+        run: |
+          docker build -t gestor-ubuntu - <<'EOF'
+          FROM ubuntu:22.04
+          RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3 passwd && mkdir -p /work/gestor && touch /work/ambiente-descartavel
+          EOF
+      - name: Testar sem rede e sem acesso de escrita no projeto
+        run: |
+          docker run --rm --network none --security-opt=no-new-privileges \
+            -v "$PWD/turboscript.py:/work/turboscript.py:ro" \
+            -v "$PWD/gestor/teste.py:/work/gestor/teste.py:ro" \
+            gestor-ubuntu python3 -I -B /work/gestor/teste.py
