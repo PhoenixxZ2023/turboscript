@@ -331,7 +331,50 @@ def gerenciar(chave, inicio=False):
     return nome + ' • ' + ESTADOS[concluido]
 
 
+def diagnostico_servicos():
+    """Consulta local sem executar binários dos protocolos ou registrar dados de contas."""
+    from contextlib import redirect_stdout
+    from io import StringIO
+    resultado = [f'TURBOSCRIPT {VERSAO} • {os.uname().machine}']
+    for programa in ('systemctl','ss','openssl','ip'):
+        resultado.append(programa.upper()+' • '+('PRESENTE' if shutil.which(programa,path=AMBIENTE['PATH']) else 'AUSENTE'))
+    if not Path('/run/systemd/system').is_dir():
+        resultado.append('SYSTEMD INDISPONÍVEL • CONSULTA DOS SERVIÇOS IGNORADA')
+    else:
+        for chave, (nome, servico, _) in SERVICOS.items():
+            try:
+                dados = unidade(chave)
+                if dados.get('LoadState') != 'loaded':
+                    resumo = ESTADOS.get(dados.get('LoadState'),'INDISPONÍVEL')
+                else:
+                    resumo = ESTADOS.get(dados.get('ActiveState'),'INDEFINIDO')
+                    if chave in MODULOS:
+                        if os.geteuid():
+                            resumo += ' • INTEGRIDADE EXIGE ROOT'
+                        else:
+                            with redirect_stdout(StringIO()):
+                                portas = conferir_servico(chave,dados)
+                            resumo += ' • SHA-256 OK'
+                            if portas and dados.get('ActiveState')=='active':
+                                pid = dados.get('MainPID','')
+                                ok = escutando(pid,portas[0]) and (chave!='33' or escutando(pid,portas[0],True))
+                                resumo += ' • ESCUTA OK' if ok else ' • ESCUTA NÃO CONFIRMADA'
+            except (Falha,OSError,ValueError):
+                resumo = 'FALHA NA CONSULTA OU INTEGRIDADE'
+            resultado.append(f'{int(chave):02} {nome} • {resumo}')
+    try:
+        requisitos_btun()
+        resultado.append('BTUN LOCAL • PRÉ-REQUISITOS PRESENTES')
+    except Falha as erro:
+        resultado.append('BTUN LOCAL • '+str(erro))
+    except (OSError,ValueError,KeyError):
+        resultado.append('BTUN LOCAL • PRÉ-REQUISITOS NÃO CONFIRMADOS')
+    return '\n'.join(resultado)
+
+
 def diagnostico(op):
+    if op == '7':
+        return diagnostico_servicos()
     if op == '1':
         uso = shutil.disk_usage('/')
         v = valores()
@@ -379,7 +422,7 @@ GRUPOS = {
         '8':'BLOQUEAR', '9':'ACRESCENTAR DIAS'}, usuarios),
     '2': ('FERRAMENTAS', {'1':'CPU, RAM E DISCO', '2':'SWAP','3':'CONTROLE TCP',
                          '4':'TRÁFEGO ACUMULADO', '5':'DATA E FUSO HORÁRIO','6':'TEMPO LIGADO'}, diagnostico),
-    '7': ('DIAGNÓSTICOS', {'1':'RECURSOS DA VPS','3':'ALGORITMO TCP','4':'TRÁFEGO','6':'TEMPO LIGADO'}, diagnostico),
+    '7': ('DIAGNÓSTICOS', {'1':'RECURSOS DA VPS','3':'ALGORITMO TCP','4':'TRÁFEGO','6':'TEMPO LIGADO','7':'VERIFICAR SERVIÇOS E DEPENDÊNCIAS'}, diagnostico),
     '8': ('INÍCIO DOS SERVIÇOS', {k:v[0] for k,v in SERVICOS.items() if k not in ('1','2')}, lambda n: gerenciar(n,True)),
     '9': ('SERVIÇOS E PROTOCOLOS', {k:v[0] for k,v in SERVICOS.items()}, gerenciar),
     '10': ('ATUALIZAÇÃO E INTEGRIDADE', {'1':'VERSÃO E SHA-256 LOCAL','2':'CATÁLOGO POR ARQUITETURA',
@@ -443,6 +486,8 @@ def main():
     args = sys.argv[1:]
     if args == ['--resumo']:
         print(painel(valores(),COR))
+    elif args == ['--diagnostico']:
+        print(diagnostico_servicos())
     elif args == ['--versao']:
         print(VERSAO)
     elif args == ['--instalar']:
@@ -453,7 +498,7 @@ def main():
         if not status.startswith('SHA-256 • 32/32 '):
             raise SystemExit(1)
     elif args:
-        raise Falha('USE turboscript [--resumo | --versao | --verificar | --instalar]')
+        raise Falha('USE turboscript [--resumo | --diagnostico | --versao | --verificar | --instalar]')
     else:
         principal()
 

@@ -100,6 +100,18 @@ class Protocolos(unittest.TestCase):
             self.assertRaises(t.Falha,t.conferir_servico,'13',ativo)
             self.assertEqual(arquivo.read_bytes(),b'teste')
 
+    def test_diagnostico_sem_alteracoes(self):
+        with patch.object(t.Path,'is_dir',return_value=True), patch.object(t,'unidade',
+                return_value={'LoadState':'not-found','ExecStart':'dado-privado'}) as unidade, \
+             patch.object(t,'requisitos_btun',side_effect=t.Falha('TUN AUSENTE')), \
+             patch.object(t,'comando') as cmd, patch.object(t,'baixar') as baixar:
+            texto=t.diagnostico('7')
+            self.assertIn('TUN AUSENTE',texto)
+            self.assertNotIn('dado-privado',texto)
+            self.assertEqual(unidade.call_count,len(t.SERVICOS))
+            cmd.assert_not_called()
+            baixar.assert_not_called()
+
     def test_escuta_real(self):
         import os
         import socket
