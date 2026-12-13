@@ -1,0 +1,198 @@
+{
+  "arquivos": {
+    "SlowDNS-amd64": {
+      "bytes": 4758419,
+      "membro": null,
+      "origem": "BINARIOS/SlowDNS-x86_64.bin",
+      "sha256": "2f295eb2e8697878dd1c0b429a81f8b2c95d76bf6c57082db122979bdb24e016"
+    },
+    "SlowDNS-arm64": {
+      "bytes": 4380242,
+      "membro": null,
+      "origem": "BINARIOS/SlowDNS-aarch64.bin",
+      "sha256": "61c29d08ed868ff157f30e8285537b43c24bd155330c8c628c2636430c78c79d"
+    },
+    "UserAll-amd64": {
+      "bytes": 2519248,
+      "membro": null,
+      "origem": "BINARIOS/UserAll-x86_64.bin",
+      "sha256": "6e51d7e74b2cb789497de779735a9f0e1910f09215cc8bba00063aa396f5debf"
+    },
+    "UserAll-arm64": {
+      "bytes": 2080760,
+      "membro": null,
+      "origem": "BINARIOS/UserAll-aarch64.bin",
+      "sha256": "e5370fb3b1372a2a0fedc927285c6745421a88cc8920cbd1094fb6940f4b7c61"
+    },
+    "atoken_setup-amd64": {
+      "bytes": 1342600,
+      "membro": null,
+      "origem": "PandaScript/Otros/x86_64/atoken_setup.bin",
+      "sha256": "3a708d82a8c75293cc7e11daabc0d21bddd7387454a94271f47f088cafe990d3"
+    },
+    "atoken_setup-arm64": {
+      "bytes": 1215568,
+      "membro": null,
+      "origem": "PandaScript/Otros/aarch64/atoken_setup.bin",
+      "sha256": "37b331ed32cd5ffbd17e572875b4d3d7630d1c638a1eb0eb193014a7b5dc8a2f"
+    },
+    "badvpn-udpgw-amd64": {
+      "bytes": 412536,
+      "membro": null,
+      "origem": "BINARIOS/badvpn-udpgw",
+      "sha256": "48832133b7bdff20261bac41713e3ea231404b85764c1143d2095311867fb43f"
+    },
+    "badvpn-udpgw-arm64": {
+      "bytes": 486632,
+      "membro": null,
+      "origem": "BINARIOS/badvpn-udpgw-aarch64",
+      "sha256": "7118dba18494229f7455eb7c099871118de418dbfdd22da2cba98daf5ebf8642"
+    },
+    "bhttp-smoke-amd64": {
+      "bytes": 1896448,
+      "membro": "BTUN/bin/amd64/bhttp-smoke",
+      "origem": "SCRIPTS/btun-full-install.zip",
+      "sha256": "25bc643324603f771f96ccae8f06cfaad34723c2a810bb2ce75311b71aa64ba4"
+    },
+    "bhttp-smoke-arm64": {
+      "bytes": 1900544,
+      "membro": "BTUN/bin/arm64/bhttp-smoke",
+      "origem": "SCRIPTS/btun-full-install.zip",
+      "sha256": "6d996561223ee8e6806f02580ddcbc0788d99d25613fe0413126b1a5da502493"
+    },
+    "bilola-server-amd64": {
+      "bytes": 4907008,
+      "membro": "BTUN/bin/amd64/bilola-server",
+      "origem": "SCRIPTS/btun-full-install.zip",
+      "sha256": "e7315241cca11acc2c483604f94ea80905248fc5a751954eec67497cb7f7e82b"
+    },
+    "bilola-server-arm64": {
+      "bytes": 4653056,
+      "membro": "BTUN/bin/arm64/bilola-server",
+      "origem": "SCRIPTS/btun-full-install.zip",
+      "sha256": "50ddb78a0c1378edb788ce91875754a3acf84d12c4dcbc7044f9d31f6488eede"
+    },
+    "bilola-xhttp-server-amd64": {
+      "bytes": 4878336,
+      "membro": "BTUN/bin/amd64/bilola-xhttp-server",
+      "origem": "SCRIPTS/btun-full-install.zip",
+      "sha256": "2da943f40b61b2e67fd74abbd387169bef1a14688cd9037d4646838f57039c39"
+    },
+    "bilola-xhttp-server-arm64": {
+      "bytes": 4718592,
+      "membro": "BTUN/bin/arm64/bilola-xhttp-server",
+      "origem": "SCRIPTS/btun-full-install.zip",
+      "sha256": "7f58f2adbe8ae5386860706925d650e84aefbca555d4396e0210ab25c88e90a6"
+    },
+    "btun-server-amd64": {
+      "bytes": 2410960,
+      "membro": "BTUN/bin/amd64/btun-server",
+      "origem": "SCRIPTS/btun-full-install.zip",
+      "sha256": "c09f7570d6c1928fb6fa122f48245ff221ec4e24ff6ef70c6a069d546341df5a"
+    },
+    "btun-server-arm64": {
+      "bytes": 2273080,
+      "membro": "BTUN/bin/arm64/btun-server",
+      "origem": "SCRIPTS/btun-full-install.zip",
+      "sha256": "a849319b6307915f314de2a7e9a493739615c59847a665ab01f662deb4d265ab"
+    },
+    "certgen-amd64": {
+      "bytes": 2498560,
+      "membro": "BTUN/bin/amd64/certgen",
+      "origem": "SCRIPTS/btun-full-install.zip",
+      "sha256": "940258005cfd86dc78c685abbd9818af151b45b3d2dfac5396d773042e6f89d9"
+    },
+    "certgen-arm64": {
+      "bytes": 2424832,
+      "membro": "BTUN/bin/arm64/certgen",
+      "origem": "SCRIPTS/btun-full-install.zip",
+      "sha256": "e88719c0ab4b7207dfed17bd30921ea8edcaff7fc4a187a20402029b232a9e72"
+    },
+    "checkUser-amd64": {
+      "bytes": 83832,
+      "membro": null,
+      "origem": "BINARIOS/checkUser",
+      "sha256": "85e35ea6e45e823a0672b337e071f5dd21278e98dc6095959ee1c138ef73e3dd"
+    },
+    "hcr-server-amd64": {
+      "bytes": 1973688,
+      "membro": null,
+      "origem": "BINARIOS/hcr-server",
+      "sha256": "68a66ed49750965680315a60ce05260cdbb77c2b86b3a80938844cb4855fa085"
+    },
+    "out-amd64": {
+      "bytes": 2283096,
+      "membro": null,
+      "origem": "PandaScript/Otros/x86_64/out.bin",
+      "sha256": "0433220f99ee6dd0419dad7b61ea83989ed71ae04a48ec28cc4fb1229d36d85a"
+    },
+    "out-arm64": {
+      "bytes": 2000344,
+      "membro": null,
+      "origem": "PandaScript/Otros/aarch64/out.bin",
+      "sha256": "3761b1dac7c0b79fd9493c356cf35228266565a125bd4027b9840c0792316199"
+    },
+    "outros-badvpn-udpgw-amd64": {
+      "bytes": 496472,
+      "membro": null,
+      "origem": "PandaScript/Otros/badvpn-udpgw",
+      "sha256": "11cc4357d893ccfc7489c9780ae08578680d2d8539ed175ea2e20ff3ad5f71d9"
+    },
+    "psiphond-amd64": {
+      "bytes": 1032192,
+      "membro": null,
+      "origem": "BINARIOS/psiphond",
+      "sha256": "833ca436579961a4a17944d90246a9dcc67a99c17a1f23579aa2393f0029fcc4"
+    },
+    "rDNS-amd64": {
+      "bytes": 921064,
+      "membro": null,
+      "origem": "BINARIOS/rDNS-x86_64.bin",
+      "sha256": "13bd1d6e16b52a039c24af48943506bb35024d95df02ecdfa914ad181ac59b01"
+    },
+    "rDNS-arm64": {
+      "bytes": 567264,
+      "membro": null,
+      "origem": "BINARIOS/rDNS-aarch64.bin",
+      "sha256": "ae5ebf6fd6a1af73cda7c952412434b4e0128a70376bd504cf0a75e6393d345b"
+    },
+    "udp-amd64": {
+      "bytes": 4782592,
+      "membro": null,
+      "origem": "BINARIOS/udp-amd64.bin",
+      "sha256": "2a1b5584c7947feb5a02e847e09795751024f63ce7137a353c2b9c2a4282d636"
+    },
+    "useradd-amd64": {
+      "bytes": 2509528,
+      "membro": null,
+      "origem": "PandaScript/Otros/useradd",
+      "sha256": "d5801ded27974960494154a9fbb053cef007248dffa0ac7903802a91643430c7"
+    },
+    "v2ctl-amd64": {
+      "bytes": 12075008,
+      "membro": "v2ctl",
+      "origem": "SCRIPTS/clientes-v2ray/v2ctl.zip",
+      "sha256": "22c18010e3b6236320b3cf9547e9583f3ad10b24bca26e4d07f0c7fdd51c73a0"
+    },
+    "vpn-amd64": {
+      "bytes": 103768,
+      "membro": null,
+      "origem": "BINARIOS/vpn",
+      "sha256": "ce4b6e8db5e23bce2f22689cda66d80b391aac377ab3fe6bee24affccee08aca"
+    },
+    "xhttp-smoke-amd64": {
+      "bytes": 4792320,
+      "membro": "BTUN/bin/amd64/xhttp-smoke",
+      "origem": "SCRIPTS/btun-full-install.zip",
+      "sha256": "5a8455761fb0d88fed6aac670edce19b28459e90dd177e23e8b9ed68cecc8723"
+    },
+    "xhttp-smoke-arm64": {
+      "bytes": 4587520,
+      "membro": "BTUN/bin/arm64/xhttp-smoke",
+      "origem": "SCRIPTS/btun-full-install.zip",
+      "sha256": "b7884d2702fad9dd90c73de237b81a62de7a442f8a87af5c357c2174718809fc"
+    }
+  },
+  "commit": "ac92c1fa327f0199efaf223eb15aff0b92c94c3d",
+  "tag": "binarios-v1"
+}

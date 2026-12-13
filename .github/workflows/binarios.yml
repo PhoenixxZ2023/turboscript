@@ -1,0 +1,37 @@
+name: Publicar acervo legado
+on:
+  push:
+    branches: [acervo/binarios-v1]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: acervo-binarios-v1
+jobs:
+  publicar:
+    if: github.repository == 'PhoenixxZ2023/turboscript' && github.ref == 'refs/heads/acervo/binarios-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Conferir catálogo e conteúdo sem executar os binários
+        run: |
+          python3 -I tools/binarios.py preparar
+          cd dist
+          test "$(wc -l < SHA256SUMS)" = 32
+          sha256sum --strict -c SHA256SUMS
+      - name: Publicar e conferir os downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view binarios-v1 >/dev/null 2>&1; then
+            gh release create binarios-v1 dist/* --target "$GITHUB_SHA" --prerelease \
+              --title 'TurboScript • Acervo legado v1' \
+              --notes '32 executáveis originais para análise. Origem e segurança não certificadas. Verifique o SHA-256 com o catálogo do repositório. Não execute em produção.'
+          fi
+          gh release download binarios-v1 --dir conferir
+          cmp dist/SHA256SUMS conferir/SHA256SUMS
+          cd conferir
+          sha256sum --strict -c ../dist/SHA256SUMS
