@@ -1,4 +1,4 @@
-VERSAO = '1.0.0-rc1'
+VERSAO = '1.0.0-rc2'
 BIN = Path('/usr/local/bin')
 ALVO = BIN/'turboscript'
 ATALHO = BIN/'menu'
@@ -224,6 +224,7 @@ def usuarios(op):
 # Somente unidades conhecidas. SSH é consultado, nunca parado ou reconfigurado.
 SERVICOS = {'1': ('OPENSSH', 'ssh.service', None), '4': ('SSL/TLS', 'stunnel4.service', 'stunnel4'),
             '16': ('MULTIPLEXADOR SSLH', 'sslh.service', 'sslh')}
+SERVICOS.update({k:(nome, servico, None) for k,(nome, _, servico) in MODULOS.items()})
 ESTADOS = dict(active='ATIVO', inactive='PARADO', failed='FALHA', activating='INICIANDO',
                deactivating='PARANDO', enabled='ATIVADO', disabled='DESATIVADO',
                static='ESTÁTICO', masked='BLOQUEADO', loaded='CARREGADO', **{'not-found':'AUSENTE'})
@@ -232,7 +233,8 @@ ESTADOS = dict(active='ATIVO', inactive='PARADO', failed='FALHA', activating='IN
 def unidade(chave):
     _, servico, _ = SERVICOS[chave]
     dados = comando('/usr/bin/systemctl', 'show', '--no-pager', '-p', 'LoadState',
-                    '-p', 'ActiveState', '-p', 'UnitFileState', servico)
+                    '-p', 'ActiveState', '-p', 'UnitFileState', '-p', 'ExecStart',
+                    '-p', 'Id', '-p', 'FragmentPath', '-p', 'DropInPaths', '-p', 'NeedDaemonReload', servico)
     return dict(l.split('=', 1) for l in dados.splitlines() if '=' in l)
 
 
@@ -242,7 +244,17 @@ def gerenciar(chave, inicio=False):
     dados = unidade(chave)
     for rotulo, campo in [('UNIDADE', 'LoadState'), ('ESTADO', 'ActiveState'), ('INÍCIO', 'UnitFileState')]:
         mostrar(rotulo + ' • ' + ESTADOS.get(dados.get(campo), 'INDEFINIDO'))
-    if not pacote:
+    if chave in MODULOS:
+        mostrar(servico)
+        if dados.get('LoadState') == 'not-found':
+            if chave == '31':
+                return 'BTUN EXIGE INSTALAÇÃO PRÉVIA COM TUN, PAM E ROTEAMENTO. NENHUMA ALTERAÇÃO.'
+            if inicio:
+                return 'INSTALE PRIMEIRO NA OPÇÃO 09.'
+            return preparar(chave)
+        if dados.get('LoadState') == 'loaded':
+            conferir_servico(chave, dados)
+    elif not pacote:
         return 'SSH • SOMENTE CONSULTA PARA PRESERVAR O ACESSO À VPS.'
     if dados.get('LoadState') == 'not-found':
         if inicio:
@@ -276,6 +288,8 @@ def gerenciar(chave, inicio=False):
     acao, nome_acao = acoes[op]
     if not confirmar(nome_acao + ' ' + nome + '? CONEXÕES PODEM SER INTERROMPIDAS.'):
         return CANCELADO
+    if chave in MODULOS:
+        conferir_servico(chave, unidade(chave))
     comando('/usr/bin/systemctl', acao, servico)
     novo = unidade(chave)
     concluido = {'enable':'enabled','disable':'disabled','start':'active','restart':'active','stop':'inactive'}[acao]
@@ -333,7 +347,7 @@ GRUPOS = {
     '2': ('FERRAMENTAS', {'1':'CPU, RAM E DISCO', '2':'SWAP','3':'CONTROLE TCP',
                          '4':'TRÁFEGO ACUMULADO', '5':'DATA E FUSO HORÁRIO','6':'TEMPO LIGADO'}, diagnostico),
     '7': ('DIAGNÓSTICOS', {'1':'RECURSOS DA VPS','3':'ALGORITMO TCP','4':'TRÁFEGO','6':'TEMPO LIGADO'}, diagnostico),
-    '8': ('INÍCIO DOS SERVIÇOS', {k:v[0] for k,v in SERVICOS.items() if v[2]}, lambda n: gerenciar(n,True)),
+    '8': ('INÍCIO DOS SERVIÇOS', {k:v[0] for k,v in SERVICOS.items() if v[2] or k in MODULOS}, lambda n: gerenciar(n,True)),
     '9': ('SERVIÇOS E PROTOCOLOS', {k:v[0] for k,v in SERVICOS.items()}, gerenciar),
     '10': ('ATUALIZAÇÃO E INTEGRIDADE', {'1':'VERSÃO E SHA-256 LOCAL','2':'CATÁLOGO POR ARQUITETURA',
             '3':'CONFERIR ARQUIVOS EM binarios-v1','4':'COMO ATUALIZAR','5':'RESTAURAR VERSÃO ANTERIOR'}, arquivos)

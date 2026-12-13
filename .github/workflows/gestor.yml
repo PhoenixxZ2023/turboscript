@@ -1,7 +1,7 @@
 name: Validar gestor no Ubuntu 22.04
 on:
   push:
-    branches: [entrega/gestor]
+    branches: [entrega/gestor, entrega/protocolos]
 permissions:
   contents: read
 jobs:
