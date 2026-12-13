@@ -1,6 +1,6 @@
 # **TURBOSCRIPT • GERENCIADOR DE VPS**
 
-**PORTUGUÊS DO BRASIL • VERSÃO DE TESTE PARA LINUX**
+**PORTUGUÊS DO BRASIL**
 
 [**GUIA DE TESTE**](docs/TESTE.md) · [**BINÁRIOS**](https://github.com/PhoenixxZ2023/turboscript/releases/tag/binarios-v1) · [**VERIFICAÇÃO SHA-256**](SHA256SUMS)
 
