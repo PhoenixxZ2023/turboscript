@@ -1,5 +1,3 @@
-# Lista de APT sources.list
+# Listas legadas de repositórios APT
 
-Ubuntu 14, 16, 18.04, 20.04, 20.10, 21.04, 21.10, 22.04
-
-Debian 8, 9, 10, 11
+Arquivos históricos para Ubuntu 14.04 a 22.04 e Debian 8 a 11. Verifique a versão, o suporte e as assinaturas da distribuição antes de qualquer alteração. Preserve o arquivo de fontes do servidor.
