@@ -1,12 +1,12 @@
 # **TURBOSCRIPT • GERENCIADOR DE VPS**
 
-**PORTUGUÊS DO BRASIL • UBUNTU 22.04 • 1.0.0-RC2**
+**PORTUGUÊS DO BRASIL • UBUNTU 22.04 • 1.0.0-RC3**
 
-**ESTA VERSÃO INSTALA O GESTOR LOCAL E ADMINISTRA CONTAS REAIS DO LINUX.** A opção **09** permite instalar BHTTP, HCR e BadVPN para uso local e administrar uma instalação compatível do BTUN. Mantenha acesso ao console de recuperação. [Veja os testes no Ubuntu 22.04](https://github.com/PhoenixxZ2023/turboscript/actions/runs/49175116354).
+**ESTA VERSÃO INSTALA O GESTOR LOCAL E ADMINISTRA CONTAS REAIS DO LINUX.** A opção **09** permite instalar BHTTP, SSH_XHTTP, HCR, BadVPN e BTUN local com os pré-requisitos descritos abaixo. Mantenha acesso ao console de recuperação. [Veja os testes no Ubuntu 22.04](https://github.com/PhoenixxZ2023/turboscript/actions/runs/49177696263).
 
 ## **INSTALAÇÃO COM WGET OU CURL**
 
-Entre como administrador em uma VPS Ubuntu 22.04 com Python 3 e `sha256sum`. Escolha **um** dos comandos abaixo. A instalação verifica o SHA-256 antes de executar o arquivo e não ativa serviços de rede. Se já existir um comando `menu`, ele será preservado.
+Entre como administrador em uma VPS Ubuntu 22.04 com Python 3, `sha256sum`, certificados CA, OpenSSL e iproute2. Escolha **um** dos comandos abaixo. A instalação verifica o SHA-256 antes de executar o arquivo e não ativa serviços de rede. Se já existir um comando `menu`, ele será preservado.
 
 ### **WGET**
 
@@ -15,8 +15,8 @@ Entre como administrador em uma VPS Ubuntu 22.04 com Python 3 e `sha256sum`. Esc
   set -e
   arquivo=$(mktemp)
   trap 'rm -f -- "$arquivo"' EXIT
-  wget -qO "$arquivo" https://raw.githubusercontent.com/PhoenixxZ2023/turboscript/650269d197e8c02dcf687413d4f325b7c1e6c1b1/turboscript.py
-  printf '%s  %s\n' '45e930cbffce2e5daee4ea1502943a64e36efb0c523f0cf740c07c1e5dc1d303' "$arquivo" | sha256sum -c -
+  wget -qO "$arquivo" https://raw.githubusercontent.com/PhoenixxZ2023/turboscript/069370840d2d84acb2f954fbff56600dbe8783b7/turboscript.py
+  printf '%s  %s\n' '4f792fc3188e06cab3e4896dfb2f965e494dbd3f4726b46630ecf464c845bb4f' "$arquivo" | sha256sum -c -
   /usr/bin/python3 -I -B "$arquivo" --instalar
 )
 ```
@@ -28,8 +28,8 @@ Entre como administrador em uma VPS Ubuntu 22.04 com Python 3 e `sha256sum`. Esc
   set -e
   arquivo=$(mktemp)
   trap 'rm -f -- "$arquivo"' EXIT
-  curl -fsSL -o "$arquivo" https://raw.githubusercontent.com/PhoenixxZ2023/turboscript/650269d197e8c02dcf687413d4f325b7c1e6c1b1/turboscript.py
-  printf '%s  %s\n' '45e930cbffce2e5daee4ea1502943a64e36efb0c523f0cf740c07c1e5dc1d303' "$arquivo" | sha256sum -c -
+  curl -fsSL -o "$arquivo" https://raw.githubusercontent.com/PhoenixxZ2023/turboscript/069370840d2d84acb2f954fbff56600dbe8783b7/turboscript.py
+  printf '%s  %s\n' '4f792fc3188e06cab3e4896dfb2f965e494dbd3f4726b46630ecf464c845bb4f' "$arquivo" | sha256sum -c -
   /usr/bin/python3 -I -B "$arquivo" --instalar
 )
 ```
@@ -42,6 +42,14 @@ turboscript
 
 O comando `menu` também funciona quando estava disponível para o TurboScript. Para consultar os dados sem instalar nada, use `python3 -I -B turboscript.py --resumo` na pasta do projeto.
 
+## **DIAGNÓSTICO SEM ALTERAÇÕES**
+
+Use **07 → 07** ou o comando abaixo para conferir dependências, serviços e requisitos de BTUN. Como administrador, o relatório também confere a integridade e a escuta dos módulos locais ativos. A consulta não baixa arquivos nem inicia serviços. O relatório omite IPs, usuários e senhas.
+
+```bash
+turboscript --diagnostico
+```
+
 ## **FUNÇÕES DISPONÍVEIS**
 
 | **OPÇÃO** | **FUNÇÃO** |
@@ -51,7 +59,7 @@ O comando `menu` também funciona quando estava disponível para o TurboScript. 
 | **04** | Remover o programa e seu atalho. As contas e os serviços permanecem. |
 | **06** | Contar sessões SSH registradas no systemd-logind. Túneis sem sessão registrada podem ficar de fora. |
 | **08** | Ativar ou desativar a inicialização dos serviços compatíveis pelo systemd. |
-| **09** | Consultar o OpenSSH. Instalar stunnel4 e sslh pelo APT do Ubuntu 22.04, iniciar, parar e reiniciar serviços com confirmação. Consulte os protocolos abaixo. |
+| **09** | Consultar OpenSSH e Dropbear, administrar serviços e instalar módulos ou pacotes compatíveis. |
 | **10** | Consultar versão, hashes e arquitetura, conferir arquivos locais e restaurar a versão anterior do gestor. |
 | **00** | Voltar ou sair. |
 
@@ -60,13 +68,21 @@ O comando `menu` também funciona quando estava disponível para o TurboScript. 
 | **OPÇÃO** | **SERVIÇO** | **ARQUITETURAS** |
 |---|---|---|
 | **13** | BHTTP local | AMD64 e ARM64 |
+| **14** | SSH_XHTTP com TLS local | AMD64 e ARM64 |
 | **30** | HCR local | AMD64 |
 | **31** | BTUN já instalado | AMD64 e ARM64 |
 | **32** | BadVPN UDPGW local | AMD64 e ARM64 |
+| **33** | BTUN local com TUN e PAM preparados | AMD64 e ARM64 |
 
-Para BHTTP, HCR ou BadVPN, escolha uma porta livre de 1024 a 65535. Para BHTTP e HCR, informe também a porta do SSH local. Ao confirmar com **S**, o gestor baixa apenas o binário necessário, verifica o SHA-256 e cria uma unidade própria com usuário dinâmico. Volte à mesma opção e escolha **1** para iniciar. Use **2** para parar, **3** para reiniciar e o menu **08** para definir a inicialização automática.
+**INSTALAÇÃO DOS MÓDULOS LOCAIS** • Escolha uma porta livre de 1024 a 65535. Para BHTTP, SSH_XHTTP e HCR, informe também a porta SSH local. Confirme com **S**. O gestor baixa o arquivo da release, verifica o SHA-256 e cria a unidade sem iniciar. As unidades próprias escutam em **127.0.0.1**. Clientes externos não podem acessá-las diretamente.
 
-**O endereço de escuta é 127.0.0.1.** Clientes externos não podem se conectar diretamente. O gestor mantém as unidades anteriores de BHTTP e HCR separadas. A remoção do gestor preserva os serviços.
+**CONTROLE** • Volte ao módulo para iniciar (**01**), parar (**02**), reiniciar (**03**), alterar portas (**04**), remover (**05**) ou verificar a porta e o processo (**06**). Pare o serviço antes de trocar portas. Para remover, pare o serviço e desative o início automático no menu **08**. A remoção do módulo não altera contas.
+
+**SSH_XHTTP** • A instalação cria um certificado autoassinado local válido por 365 dias. A chave fica em `/usr/local/lib/turboscript/xhttp.key` com permissão 0600. A remoção preserva a chave e o certificado. A renovação é manual.
+
+**BTUN LOCAL (33)** • Exige dispositivo TUN, conta de serviço sem privilégios `ts-btun`, perfil PAM dedicado `/etc/pam.d/turboscript-btun` compatível com essa conta e interface TUN persistente `tsbtun0`, ativa, pertencente à conta e com endereço 10.77.0.1/16. A opção verifica esses pré-requisitos antes da instalação. A rede e o PAM não são provisionados pelo gestor. A escuta TCP e UDP não comprova login ou tráfego de clientes.
+
+**PACOTES E SERVIÇOS EXISTENTES** • As opções 01 e 02 apenas consultam OpenSSH e Dropbear. A 09 controla uma unidade Xray existente. OpenVPN, Stunnel, Squid, V2Ray, Shadowsocks, SSLH, Dante, Fail2ban e Nginx dependem dos pacotes e das unidades disponíveis no Ubuntu. A instalação pelo APT não configura contas ou perfis de clientes.
 
 **BTUN** exige a unidade original compatível `btun-protocol.service`, o binário publicado, o dispositivo TUN, a configuração em `/etc/btun/server.env` e o perfil PAM em `/etc/pam.d/btun`. A opção 31 verifica esses pré-requisitos e o arquivo da unidade antes de permitir o controle. A configuração de rede, o roteamento e a autenticação continuam sob responsabilidade do administrador. A opção 31 não instala BTUN numa VPS nova.
 
@@ -84,8 +100,8 @@ Repita a instalação usando o comando correspondente à nova versão. Quando o 
 
 ## **LIMITES DESTA ENTREGA**
 
-- **Os testes abrangem o gestor, as contas do Linux, a instalação em contêiner e operações simuladas de serviços.** Não validam uma conexão SSH externa, tráfego de clientes, portas ou o funcionamento completo do systemd numa VPS.
-- A instalação pelo APT pode ativar serviços e abrir portas. Revise a configuração e os certificados antes do uso. O gestor não altera o firewall nem configura roteamento ou certificados.
+- **Os testes abrangem o gestor, as contas do Linux, a instalação em contêiner e operações simuladas de serviços.** Não validam uma conexão SSH externa, tráfego de clientes nem o funcionamento completo do systemd numa VPS.
+- A instalação pelo APT pode ativar serviços e abrir portas. Revise a configuração e os certificados antes do uso. Os módulos locais não modificam o firewall ou o roteamento. Pacotes de terceiros podem alterar serviços e regras da VPS.
 - Os [32 binários legados](https://github.com/PhoenixxZ2023/turboscript/releases/tag/binarios-v1) podem ser conferidos em `binarios-v1` no diretório atual com a opção **10 → 03**. A existência de um arquivo no catálogo não significa que ele esteja disponível no menu. O SHA-256 confirma integridade, sem certificar a segurança do código.
 - **Não execute os arquivos administrativos antigos das pastas PandaScript e SCRIPTS.** Há credenciais expostas em versões legadas, que precisam ser revogadas. Os comandos acima usam somente o novo gestor. O [painel de demonstração anterior](docs/TESTE.md) continua separado.
 

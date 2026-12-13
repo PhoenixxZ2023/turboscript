@@ -1,4 +1,4 @@
-VERSAO = '1.0.0-rc2'
+VERSAO = '1.0.0-rc3'
 BIN = Path('/usr/local/bin')
 ALVO = BIN/'turboscript'
 ATALHO = BIN/'menu'
@@ -222,9 +222,22 @@ def usuarios(op):
 
 
 # Somente unidades conhecidas. SSH é consultado, nunca parado ou reconfigurado.
-SERVICOS = {'1': ('OPENSSH', 'ssh.service', None), '4': ('SSL/TLS', 'stunnel4.service', 'stunnel4'),
-            '16': ('MULTIPLEXADOR SSLH', 'sslh.service', 'sslh')}
+SERVICOS = {
+    '1': ('OPENSSH • CONSULTA', 'ssh.service', None),
+    '2': ('DROPBEAR • CONSULTA', 'dropbear.service', None),
+    '3': ('OPENVPN', 'openvpn.service', 'openvpn'),
+    '4': ('SSL/TLS', 'stunnel4.service', 'stunnel4'),
+    '6': ('SQUID', 'squid.service', 'squid'),
+    '8': ('V2RAY', 'v2ray.service', 'v2ray'),
+    '9': ('XRAY • SERVIÇO EXISTENTE', 'xray.service', None),
+    '10': ('SHADOWSOCKS', 'shadowsocks-libev.service', 'shadowsocks-libev'),
+    '16': ('MULTIPLEXADOR SSLH', 'sslh.service', 'sslh'),
+    '18': ('SOCKS5 • DANTE', 'danted.service', 'dante-server'),
+    '24': ('FAIL2BAN', 'fail2ban.service', 'fail2ban'),
+    '29': ('NGINX', 'nginx.service', 'nginx'),
+}
 SERVICOS.update({k:(nome, servico, None) for k,(nome, _, servico) in MODULOS.items()})
+SERVICOS = dict(sorted(SERVICOS.items(), key=lambda par: int(par[0])))
 ESTADOS = dict(active='ATIVO', inactive='PARADO', failed='FALHA', activating='INICIANDO',
                deactivating='PARANDO', enabled='ATIVADO', disabled='DESATIVADO',
                static='ESTÁTICO', masked='BLOQUEADO', loaded='CARREGADO', **{'not-found':'AUSENTE'})
@@ -234,7 +247,7 @@ def unidade(chave):
     _, servico, _ = SERVICOS[chave]
     dados = comando('/usr/bin/systemctl', 'show', '--no-pager', '-p', 'LoadState',
                     '-p', 'ActiveState', '-p', 'UnitFileState', '-p', 'ExecStart',
-                    '-p', 'Id', '-p', 'FragmentPath', '-p', 'DropInPaths', '-p', 'NeedDaemonReload', servico)
+                    '-p', 'Id', '-p', 'MainPID', '-p', 'FragmentPath', '-p', 'DropInPaths', '-p', 'NeedDaemonReload', servico)
     return dict(l.split('=', 1) for l in dados.splitlines() if '=' in l)
 
 
@@ -254,8 +267,11 @@ def gerenciar(chave, inicio=False):
             return preparar(chave)
         if dados.get('LoadState') == 'loaded':
             conferir_servico(chave, dados)
+    elif chave == '9':
+        if dados.get('LoadState') != 'loaded':
+            return 'XRAY NÃO INSTALADO. SOMENTE UNIDADES EXISTENTES.'
     elif not pacote:
-        return 'SSH • SOMENTE CONSULTA PARA PRESERVAR O ACESSO À VPS.'
+        return nome + ' • SOMENTE CONSULTA PARA PRESERVAR O ACESSO À VPS.'
     if dados.get('LoadState') == 'not-found':
         if inicio:
             return 'SERVIÇO AUSENTE.'
@@ -268,7 +284,8 @@ def gerenciar(chave, inicio=False):
         mostrar('O APT PODE ATIVAR O SERVIÇO E ABRIR PORTAS. REVISE A CONFIGURAÇÃO.', 33)
         if not confirmar('INSTALAR ' + nome + ' PELO APT DA VPS?'):
             return CANCELADO
-        comando('/usr/bin/apt-get', '--no-remove', 'install', pacote, interativo=True)
+        comando('/usr/bin/apt-get', 'update', interativo=True)
+        comando('/usr/bin/apt-get', '--no-upgrade', '--no-remove', 'install', pacote, interativo=True)
         if unidade(chave).get('LoadState') != 'loaded':
             raise Falha('CONFIRA O PACOTE E A UNIDADE DO SERVIÇO.')
         return 'PACOTE INSTALADO. REVISE A CONFIGURAÇÃO ANTES DE USAR.'
@@ -276,21 +293,37 @@ def gerenciar(chave, inicio=False):
         return 'UNIDADE INDISPONÍVEL.'
     acoes = {'1':('enable','ATIVAR NO INÍCIO'), '2':('disable','DESATIVAR NO INÍCIO')} if inicio else {
              '1':('start','INICIAR'), '2':('stop','PARAR'), '3':('restart','REINICIAR')}
+    proprio = chave in MODULOS and chave != '31'
+    if proprio and not inicio:
+        acoes.update({'4':('editar','ALTERAR PORTAS'), '5':('remover','REMOVER SERVIÇO'),
+                      '6':('verificar','VERIFICAR ESCUTA E PROCESSO')})
     for n, (_, rotulo) in acoes.items():
         mostrar(f'[{n}] {rotulo}')
     mostrar('[0] VOLTAR')
     op = ler('OPÇÃO')
+    if re.fullmatch('0[0-9]',op):
+        op = op[1]
     if op in ('0', '00', ''):
         return CANCELADO
     if op not in acoes:
         return INVALIDA
     administrador()
     acao, nome_acao = acoes[op]
+    if acao in ('editar','remover'):
+        return modificar(chave, acao)
+    if acao == 'verificar':
+        return verificar_escuta(chave)
     if not confirmar(nome_acao + ' ' + nome + '? CONEXÕES PODEM SER INTERROMPIDAS.'):
         return CANCELADO
     if chave in MODULOS:
         conferir_servico(chave, unidade(chave))
+    if chave == '33' and acao in ('start','restart','enable'):
+        requisitos_btun()
+    if chave == '14' and acao in ('start','restart','enable'):
+        certificado_local()
     comando('/usr/bin/systemctl', acao, servico)
+    if proprio and acao in ('start', 'restart'):
+        return verificar_escuta(chave)
     novo = unidade(chave)
     concluido = {'enable':'enabled','disable':'disabled','start':'active','restart':'active','stop':'inactive'}[acao]
     if novo.get('UnitFileState' if inicio else 'ActiveState') != concluido:
@@ -298,7 +331,50 @@ def gerenciar(chave, inicio=False):
     return nome + ' • ' + ESTADOS[concluido]
 
 
+def diagnostico_servicos():
+    """Consulta local sem executar binários dos protocolos ou registrar dados de contas."""
+    from contextlib import redirect_stdout
+    from io import StringIO
+    resultado = [f'TURBOSCRIPT {VERSAO} • {os.uname().machine}']
+    for programa in ('systemctl','ss','openssl','ip'):
+        resultado.append(programa.upper()+' • '+('PRESENTE' if shutil.which(programa,path=AMBIENTE['PATH']) else 'AUSENTE'))
+    if not Path('/run/systemd/system').is_dir():
+        resultado.append('SYSTEMD INDISPONÍVEL • CONSULTA DOS SERVIÇOS IGNORADA')
+    else:
+        for chave, (nome, servico, _) in SERVICOS.items():
+            try:
+                dados = unidade(chave)
+                if dados.get('LoadState') != 'loaded':
+                    resumo = ESTADOS.get(dados.get('LoadState'),'INDISPONÍVEL')
+                else:
+                    resumo = ESTADOS.get(dados.get('ActiveState'),'INDEFINIDO')
+                    if chave in MODULOS:
+                        if os.geteuid():
+                            resumo += ' • INTEGRIDADE EXIGE ROOT'
+                        else:
+                            with redirect_stdout(StringIO()):
+                                portas = conferir_servico(chave,dados)
+                            resumo += ' • SHA-256 OK'
+                            if portas and dados.get('ActiveState')=='active':
+                                pid = dados.get('MainPID','')
+                                ok = escutando(pid,portas[0]) and (chave!='33' or escutando(pid,portas[0],True))
+                                resumo += ' • ESCUTA OK' if ok else ' • ESCUTA NÃO CONFIRMADA'
+            except (Falha,OSError,ValueError):
+                resumo = 'FALHA NA CONSULTA OU INTEGRIDADE'
+            resultado.append(f'{int(chave):02} {nome} • {resumo}')
+    try:
+        requisitos_btun()
+        resultado.append('BTUN LOCAL • PRÉ-REQUISITOS PRESENTES')
+    except Falha as erro:
+        resultado.append('BTUN LOCAL • '+str(erro))
+    except (OSError,ValueError,KeyError):
+        resultado.append('BTUN LOCAL • PRÉ-REQUISITOS NÃO CONFIRMADOS')
+    return '\n'.join(resultado)
+
+
 def diagnostico(op):
+    if op == '7':
+        return diagnostico_servicos()
     if op == '1':
         uso = shutil.disk_usage('/')
         v = valores()
@@ -346,8 +422,8 @@ GRUPOS = {
         '8':'BLOQUEAR', '9':'ACRESCENTAR DIAS'}, usuarios),
     '2': ('FERRAMENTAS', {'1':'CPU, RAM E DISCO', '2':'SWAP','3':'CONTROLE TCP',
                          '4':'TRÁFEGO ACUMULADO', '5':'DATA E FUSO HORÁRIO','6':'TEMPO LIGADO'}, diagnostico),
-    '7': ('DIAGNÓSTICOS', {'1':'RECURSOS DA VPS','3':'ALGORITMO TCP','4':'TRÁFEGO','6':'TEMPO LIGADO'}, diagnostico),
-    '8': ('INÍCIO DOS SERVIÇOS', {k:v[0] for k,v in SERVICOS.items() if v[2] or k in MODULOS}, lambda n: gerenciar(n,True)),
+    '7': ('DIAGNÓSTICOS', {'1':'RECURSOS DA VPS','3':'ALGORITMO TCP','4':'TRÁFEGO','6':'TEMPO LIGADO','7':'VERIFICAR SERVIÇOS E DEPENDÊNCIAS'}, diagnostico),
+    '8': ('INÍCIO DOS SERVIÇOS', {k:v[0] for k,v in SERVICOS.items() if k not in ('1','2')}, lambda n: gerenciar(n,True)),
     '9': ('SERVIÇOS E PROTOCOLOS', {k:v[0] for k,v in SERVICOS.items()}, gerenciar),
     '10': ('ATUALIZAÇÃO E INTEGRIDADE', {'1':'VERSÃO E SHA-256 LOCAL','2':'CATÁLOGO POR ARQUITETURA',
             '3':'CONFERIR ARQUIVOS EM binarios-v1','4':'COMO ATUALIZAR','5':'RESTAURAR VERSÃO ANTERIOR'}, arquivos)
@@ -410,6 +486,8 @@ def main():
     args = sys.argv[1:]
     if args == ['--resumo']:
         print(painel(valores(),COR))
+    elif args == ['--diagnostico']:
+        print(diagnostico_servicos())
     elif args == ['--versao']:
         print(VERSAO)
     elif args == ['--instalar']:
@@ -420,7 +498,7 @@ def main():
         if not status.startswith('SHA-256 • 32/32 '):
             raise SystemExit(1)
     elif args:
-        raise Falha('USE turboscript [--resumo | --versao | --verificar | --instalar]')
+        raise Falha('USE turboscript [--resumo | --diagnostico | --versao | --verificar | --instalar]')
     else:
         principal()
 
