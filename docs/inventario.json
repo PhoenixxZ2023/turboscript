@@ -1,0 +1,2030 @@
+{
+  ".gitignore": {
+    "tipo": "texto",
+    "bytes": 20,
+    "sha256": "d65ef373bfba91264af73fda323b6efacea97864e4fed74dad871d5db61f8c55",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "BINARIOS/SlowDNS-aarch64.bin": {
+    "tipo": "ELF",
+    "bytes": 4380242,
+    "sha256": "61c29d08ed868ff157f30e8285537b43c24bd155330c8c628c2636430c78c79d",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "BINARIOS/SlowDNS-x86_64.bin": {
+    "tipo": "ELF",
+    "bytes": 4758419,
+    "sha256": "2f295eb2e8697878dd1c0b429a81f8b2c95d76bf6c57082db122979bdb24e016",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "BINARIOS/UserAll-aarch64.bin": {
+    "tipo": "ELF",
+    "bytes": 2080760,
+    "sha256": "e5370fb3b1372a2a0fedc927285c6745421a88cc8920cbd1094fb6940f4b7c61",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "BINARIOS/UserAll-x86_64.bin": {
+    "tipo": "ELF",
+    "bytes": 2519248,
+    "sha256": "6e51d7e74b2cb789497de779735a9f0e1910f09215cc8bba00063aa396f5debf",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "BINARIOS/badvpn-udpgw": {
+    "tipo": "ELF",
+    "bytes": 412536,
+    "sha256": "48832133b7bdff20261bac41713e3ea231404b85764c1143d2095311867fb43f",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "BINARIOS/badvpn-udpgw-aarch64": {
+    "tipo": "ELF",
+    "bytes": 486632,
+    "sha256": "7118dba18494229f7455eb7c099871118de418dbfdd22da2cba98daf5ebf8642",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "BINARIOS/checkUser": {
+    "tipo": "ELF",
+    "bytes": 83832,
+    "sha256": "85e35ea6e45e823a0672b337e071f5dd21278e98dc6095959ee1c138ef73e3dd",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "BINARIOS/hcr-server": {
+    "tipo": "ELF",
+    "bytes": 1973688,
+    "sha256": "68a66ed49750965680315a60ce05260cdbb77c2b86b3a80938844cb4855fa085",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "BINARIOS/psiphond": {
+    "tipo": "ELF",
+    "bytes": 1032192,
+    "sha256": "833ca436579961a4a17944d90246a9dcc67a99c17a1f23579aa2393f0029fcc4",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "BINARIOS/rDNS-aarch64.bin": {
+    "tipo": "ELF",
+    "bytes": 567264,
+    "sha256": "ae5ebf6fd6a1af73cda7c952412434b4e0128a70376bd504cf0a75e6393d345b",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "BINARIOS/rDNS-x86_64.bin": {
+    "tipo": "ELF",
+    "bytes": 921064,
+    "sha256": "13bd1d6e16b52a039c24af48943506bb35024d95df02ecdfa914ad181ac59b01",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "BINARIOS/udp-amd64.bin": {
+    "tipo": "ELF",
+    "bytes": 4782592,
+    "sha256": "2a1b5584c7947feb5a02e847e09795751024f63ce7137a353c2b9c2a4282d636",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "BINARIOS/vpn": {
+    "tipo": "ELF",
+    "bytes": 103768,
+    "sha256": "ce4b6e8db5e23bce2f22689cda66d80b391aac377ab3fe6bee24affccee08aca",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/Otros/ShellBot.sh": {
+    "tipo": "Shell",
+    "bytes": 175018,
+    "sha256": "af66ec63c3d269a7efe9892bb1a5871eefd9e2c3e4656633b2e4d1d82a501923",
+    "sintaxe": "ok",
+    "sinais": {
+      "eval": [
+        571,
+        713,
+        758,
+        797,
+        822,
+        869,
+        923,
+        966,
+        1003,
+        1047,
+        1092,
+        1141,
+        1179,
+        1248,
+        1339,
+        1383,
+        1464,
+        1540,
+        1587,
+        1657,
+        1730,
+        1800,
+        1831,
+        1873,
+        1960,
+        2032,
+        2122,
+        2227,
+        2309,
+        2375,
+        2412,
+        2459,
+        2504,
+        2546,
+        2611,
+        2690,
+        2769,
+        2884,
+        2979,
+        3071,
+        3173,
+        3253,
+        3305,
+        3362,
+        3406,
+        3464,
+        3504,
+        3551,
+        3590,
+        3629,
+        3669,
+        3718,
+        3799,
+        3867,
+        3925,
+        3971,
+        4033,
+        4106,
+        4163,
+        4204,
+        4251,
+        4351,
+        4410,
+        4486,
+        4589,
+        4699,
+        4848,
+        4909,
+        4952,
+        4990,
+        5045,
+        5105,
+        5137,
+        5184,
+        5218,
+        5299,
+        5522,
+        5839,
+        5874
+      ],
+      "dados": [
+        632,
+        3963
+      ]
+    }
+  },
+  "PandaScript/Otros/Sock1.sh": {
+    "tipo": "Shell",
+    "bytes": 53846,
+    "sha256": "147eacb316fa6c8a7594393f081de20954774f037e133d0a583def536caac133",
+    "sintaxe": "ok",
+    "sinais": {
+      "senha": [
+        633,
+        761,
+        763,
+        765,
+        973,
+        1101,
+        1103,
+        1105,
+        1308,
+        1435,
+        1437,
+        1439,
+        1708
+      ],
+      "permissao": [
+        1637
+      ],
+      "limpeza": [
+        64
+      ]
+    }
+  },
+  "PandaScript/Otros/aarch64/atoken_setup.bin": {
+    "tipo": "ELF",
+    "bytes": 1215568,
+    "sha256": "37b331ed32cd5ffbd17e572875b4d3d7630d1c638a1eb0eb193014a7b5dc8a2f",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/Otros/aarch64/out.bin": {
+    "tipo": "ELF",
+    "bytes": 2000344,
+    "sha256": "3761b1dac7c0b79fd9493c356cf35228266565a125bd4027b9840c0792316199",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/Otros/authSSH": {
+    "tipo": "Shell",
+    "bytes": 4116,
+    "sha256": "f2f324c07a360627043f8bb4be527add5f8705f160bc69c85ff8d2e41b542720",
+    "sintaxe": "ok",
+    "sinais": {
+      "senha": [
+        35,
+        40
+      ]
+    }
+  },
+  "PandaScript/Otros/autoconfig-sh/PDirect.py": {
+    "tipo": "Python",
+    "bytes": 8588,
+    "sha256": "0e5bb06d7c262953fa512c7a5df1ada6f0fe34bc0af6fe12745130ec40c1dfe1",
+    "sintaxe": "erro 68",
+    "sinais": {
+      "senha": [
+        12,
+        142,
+        144,
+        146
+      ]
+    }
+  },
+  "PandaScript/Otros/autoconfig-sh/Proxy.sh": {
+    "tipo": "Shell",
+    "bytes": 16768,
+    "sha256": "eb6f0b471ed130dec772c29335e7be1382c54759b1071455afda1b2d59ea43cc",
+    "sintaxe": "ok",
+    "sinais": {
+      "senha": [
+        129,
+        130,
+        131,
+        209,
+        325,
+        327,
+        329
+      ]
+    }
+  },
+  "PandaScript/Otros/autoconfig.sh": {
+    "tipo": "Shell",
+    "bytes": 8634,
+    "sha256": "983859fdc34a21869a49e132516cd6434e112c552e7571babf521633a1f25aa4",
+    "sintaxe": "ok",
+    "sinais": {
+      "remoto": [
+        261
+      ],
+      "limpeza": [
+        21
+      ],
+      "url_legada": [
+        181,
+        261
+      ],
+      "dados": [
+        194
+      ]
+    }
+  },
+  "PandaScript/Otros/badvpn-udpgw": {
+    "tipo": "ELF",
+    "bytes": 496472,
+    "sha256": "11cc4357d893ccfc7489c9780ae08578680d2d8539ed175ea2e20ff3ad5f71d9",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/Otros/banner.bin": {
+    "tipo": "Shell",
+    "bytes": 133630,
+    "sha256": "09887a769157cc5ecc302320b74c79f86775ad6f21d41bf4971b61bd61c7087d",
+    "sintaxe": "ok",
+    "sinais": {
+      "senha": [
+        2019
+      ]
+    }
+  },
+  "PandaScript/Otros/blockT.sh": {
+    "tipo": "Shell",
+    "bytes": 23413,
+    "sha256": "bd7160cab7d3f4b78b689635d05cbb85f3fa5a82c401fa38a2008bce617cea67",
+    "sintaxe": "ok",
+    "sinais": {
+      "TLS": [
+        535,
+        645,
+        652
+      ]
+    }
+  },
+  "PandaScript/Otros/budp.sh": {
+    "tipo": "Shell",
+    "bytes": 17057,
+    "sha256": "5c6825284042a4fd582e770192f5766a8fd5e135e71bf3b69db42c7dc3e9fcb0",
+    "sintaxe": "ok",
+    "sinais": {
+      "permissao": [
+        374,
+        387
+      ],
+      "url_legada": [
+        66,
+        68
+      ]
+    }
+  },
+  "PandaScript/Otros/colores": {
+    "tipo": "Shell",
+    "bytes": 7156,
+    "sha256": "84a2a0d563f418565818e703305fca45a8ff177dd103f48abf05034e4fa48b29",
+    "sintaxe": "erro [b'192', b'192']",
+    "sinais": {}
+  },
+  "PandaScript/Otros/config.json": {
+    "tipo": "texto",
+    "bytes": 340,
+    "sha256": "d59c15df88c5b09b87761ccfb25d6b1ff0765116aae6d59d5a472c7e5c3e1df9",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/Otros/ejecutar/IPcgh": {
+    "tipo": "texto",
+    "bytes": 14,
+    "sha256": "13e73b5a86021838feadaef56e67714d51d5a4c5f841ea0a6bd774df0406a049",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/Otros/ejecutar/exito": {
+    "tipo": "texto",
+    "bytes": 17,
+    "sha256": "532faf975413436482ee0ef68f3a743142ced932138cb90dcea79153d0d50925",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/Otros/ejecutar/fecha": {
+    "tipo": "texto",
+    "bytes": 8,
+    "sha256": "1e07e2902646bce520b3fd6211b09ebbd13783dfbe137f70136cb23eaed7f701",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/Otros/ejecutar/free-ram.sh": {
+    "tipo": "Shell",
+    "bytes": 614,
+    "sha256": "7c694727d68aec411e7f573d97105e0a2bb29698d6086ad7683a4032efd99416",
+    "sintaxe": "ok",
+    "sinais": {}
+  },
+  "PandaScript/Otros/ejecutar/menu_credito": {
+    "tipo": "texto",
+    "bytes": 8,
+    "sha256": "38235bc9d4d134da357c055d045924a2fc2dd037802794061bb9842c9b189abd",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/Otros/ejecutar/msg": {
+    "tipo": "Shell",
+    "bytes": 6343,
+    "sha256": "42e5c47f192f5d6332257bfcadacccb71a84d27eab57583a4cc348740ac9e55d",
+    "sintaxe": "ok",
+    "sinais": {}
+  },
+  "PandaScript/Otros/ejecutar/raml": {
+    "tipo": "texto",
+    "bytes": 6,
+    "sha256": "fd25c01afc1dec8d1831d988237c431d50796fdd19c94ed0e07c9588f79f247f",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/Otros/ejecutar/uskill": {
+    "tipo": "texto",
+    "bytes": 2,
+    "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/Otros/fai2ban.sh": {
+    "tipo": "Shell",
+    "bytes": 14064,
+    "sha256": "76e6dce28b5961684d6c15fcc09f1e88054d868dc95a5369d0e5abc161afe35a",
+    "sintaxe": "ok",
+    "sinais": {
+      "remoto": [
+        3
+      ]
+    }
+  },
+  "PandaScript/Otros/fix.sh": {
+    "tipo": "Shell",
+    "bytes": 2408,
+    "sha256": "bedf110f9126f36cb643c244f5ea11f6a04afe8798d4c2009106cc9081f2d4ce",
+    "sintaxe": "ok",
+    "sinais": {
+      "TLS": [
+        22
+      ]
+    }
+  },
+  "PandaScript/Otros/folteto": {
+    "tipo": "texto",
+    "bytes": 772,
+    "sha256": "6af493693bed18db7e790f391a92d185761dd3f3514826500bc19c9308f951fb",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/Otros/free-men.sh": {
+    "tipo": "Shell",
+    "bytes": 786,
+    "sha256": "9d960ba2b0a7b299d2fee81dac209e1f5a229050ac2ac393829f22ca810ff358",
+    "sintaxe": "ok",
+    "sinais": {}
+  },
+  "PandaScript/Otros/install_udp.sh": {
+    "tipo": "Shell",
+    "bytes": 19257,
+    "sha256": "d1f5abc5db955bbc63ed10d6b6ae8abfad511eabf72655d352a31e4dba23e353",
+    "sintaxe": "ok",
+    "sinais": {
+      "firewall": [
+        401,
+        418
+      ],
+      "eval": [
+        519
+      ],
+      "url_legada": [
+        178
+      ],
+      "dados": [
+        142
+      ]
+    }
+  },
+  "PandaScript/Otros/msg": {
+    "tipo": "Shell",
+    "bytes": 6343,
+    "sha256": "42e5c47f192f5d6332257bfcadacccb71a84d27eab57583a4cc348740ac9e55d",
+    "sintaxe": "ok",
+    "sinais": {}
+  },
+  "PandaScript/Otros/root-pass.sh": {
+    "tipo": "Shell",
+    "bytes": 3415,
+    "sha256": "2b8774dc4e9640f372cd0ed73f2f7b633fdc76e80381d7e48f3847d8ac094fec",
+    "sintaxe": "erro [b'2', b'2']",
+    "sinais": {
+      "remoto": [
+        5,
+        8
+      ],
+      "SSH": [
+        48,
+        49,
+        51,
+        52,
+        54,
+        55,
+        57,
+        58,
+        60
+      ],
+      "senha": [
+        10,
+        66,
+        71,
+        74,
+        75
+      ]
+    }
+  },
+  "PandaScript/Otros/s.sh": {
+    "tipo": "Shell",
+    "bytes": 34162,
+    "sha256": "48c6a71fb25cf2d8fce2dd464d721e4506bd4efe883d07dc14be3f6027e83e55",
+    "sintaxe": "ok",
+    "sinais": {
+      "TLS": [
+        243,
+        255,
+        531,
+        545,
+        669,
+        683,
+        863,
+        877
+      ],
+      "url_legada": [
+        531,
+        545,
+        669,
+        683,
+        863,
+        877
+      ]
+    }
+  },
+  "PandaScript/Otros/sd": {
+    "tipo": "Shell",
+    "bytes": 10882,
+    "sha256": "aecba9bc03e8bcc1ccc98a983a259a5070d39add6658890a9ef6eedff7051520",
+    "sintaxe": "ok",
+    "sinais": {
+      "senha": [
+        66,
+        71,
+        90,
+        93,
+        94,
+        95,
+        120,
+        128,
+        130,
+        131,
+        132,
+        141,
+        177,
+        185,
+        187,
+        188,
+        189,
+        198
+      ]
+    }
+  },
+  "PandaScript/Otros/slowdns1": {
+    "tipo": "Shell",
+    "bytes": 28517,
+    "sha256": "0cd28593920e83ec10b2a6be085bf40e25170a114b2fa9b64075b18f1a5666c0",
+    "sintaxe": "ok",
+    "sinais": {
+      "TLS": [
+        34,
+        46,
+        324,
+        338,
+        462,
+        476,
+        656,
+        670
+      ],
+      "url_legada": [
+        324,
+        338,
+        462,
+        476,
+        656,
+        670
+      ]
+    }
+  },
+  "PandaScript/Otros/ssrmenu.sh": {
+    "tipo": "Shell",
+    "bytes": 618,
+    "sha256": "214936d6b9de8fcaa747435edcb988cfa059a1d72a907ba726612ca2273d7fac",
+    "sintaxe": "ok",
+    "sinais": {
+      "url_legada": [
+        5,
+        7
+      ]
+    }
+  },
+  "PandaScript/Otros/token.sh": {
+    "tipo": "Shell",
+    "bytes": 56,
+    "sha256": "5d71f16d833c78f127fc1451d41afb56005d4c01c23b847e8644ca99a6244dc5",
+    "sintaxe": "ok",
+    "sinais": {
+      "credencial": [
+        1
+      ]
+    }
+  },
+  "PandaScript/Otros/toolmaster": {
+    "tipo": "texto",
+    "bytes": 3992,
+    "sha256": "3739ff60a18671fc309d63dde70c0f3b32bd8ab48144512d55c8d449331610ee",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/Otros/udpmod": {
+    "tipo": "Shell",
+    "bytes": 15419,
+    "sha256": "164fa95876b0293bc11f02f25f7f4683834a18794e440f1b1e0669b440c0870f",
+    "sintaxe": "ok",
+    "sinais": {
+      "remoto": [
+        20
+      ],
+      "firewall": [
+        313
+      ],
+      "url_legada": [
+        20,
+        85,
+        207,
+        219,
+        229,
+        348,
+        349
+      ]
+    }
+  },
+  "PandaScript/Otros/useradd": {
+    "tipo": "ELF",
+    "bytes": 2509528,
+    "sha256": "d5801ded27974960494154a9fbb053cef007248dffa0ac7903802a91643430c7",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/Otros/v-new.log": {
+    "tipo": "texto",
+    "bytes": 9,
+    "sha256": "769ccfd95aa445c3fc6d7e7ee1f61c3cdddd8e369c169fff395907fd9f8a0d09",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/Otros/v2.sh": {
+    "tipo": "Shell",
+    "bytes": 57135,
+    "sha256": "8708d25516cb32f667ea104b65570c51785f272defb69e874d794350a9ebc655",
+    "sintaxe": "ok",
+    "sinais": {
+      "permissao": [
+        1302
+      ],
+      "url_legada": [
+        80,
+        88,
+        988,
+        1469,
+        1479
+      ],
+      "dados": [
+        1490
+      ]
+    }
+  },
+  "PandaScript/Otros/ws-j.sh": {
+    "tipo": "Shell",
+    "bytes": 15457,
+    "sha256": "dddddcbc44a0ac1b5e96e1828d0f91c23e950281f8d1c84859637437b9f75e06",
+    "sintaxe": "ok",
+    "sinais": {
+      "remoto": [
+        2
+      ],
+      "SSH": [
+        54,
+        63,
+        82,
+        91,
+        120,
+        129,
+        148,
+        157
+      ],
+      "url_legada": [
+        299,
+        362
+      ]
+    }
+  },
+  "PandaScript/Otros/x86_64/atoken_setup.bin": {
+    "tipo": "ELF",
+    "bytes": 1342600,
+    "sha256": "3a708d82a8c75293cc7e11daabc0d21bddd7387454a94271f47f088cafe990d3",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/Otros/x86_64/out.bin": {
+    "tipo": "ELF",
+    "bytes": 2283096,
+    "sha256": "0433220f99ee6dd0419dad7b61ea83989ed71ae04a48ec28cc4fb1229d36d85a",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/adm-lite.tar.gz": {
+    "tipo": "pacote",
+    "bytes": 88563,
+    "sha256": "f2d2b75c09562f1aed55cb5854568dc429d394b8e9d4e47161eba83bc0c4eb76",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/adm-lite/0": {
+    "tipo": "texto",
+    "bytes": 9,
+    "sha256": "2217aed8dfca20c960b63a36cfc0eb22978e477d28d6d27133c8f5ba2e86df43",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/adm-lite/PDirect.py": {
+    "tipo": "Python",
+    "bytes": 7850,
+    "sha256": "f75b0e5372f6bdba2829da8266f8ca1f451895e34c6065aa34c11788a009eabf",
+    "sintaxe": "erro 19",
+    "sinais": {
+      "senha": [
+        23,
+        25,
+        159,
+        161,
+        163
+      ]
+    }
+  },
+  "PandaScript/adm-lite/PGet.py": {
+    "tipo": "Python",
+    "bytes": 18947,
+    "sha256": "37b0fcfc3d3ece5741c6d5c9d016eb3ce00399474442058308a3277aaf29e384",
+    "sintaxe": "erro 35",
+    "sinais": {
+      "senha": [
+        6,
+        64,
+        66,
+        325,
+        365,
+        368,
+        370,
+        373,
+        626,
+        637,
+        645,
+        660,
+        663,
+        666
+      ]
+    }
+  },
+  "PandaScript/adm-lite/POpen.py": {
+    "tipo": "Python",
+    "bytes": 9905,
+    "sha256": "6e34f29947f3f0c01655eb20c5c7de142ed62e8854f459cd217dd6350369d52e",
+    "sintaxe": "erro 307",
+    "sinais": {}
+  },
+  "PandaScript/adm-lite/PPriv.py": {
+    "tipo": "Python",
+    "bytes": 10456,
+    "sha256": "d754d529f4feada026e1a7aec89b9822ee3b041885b4e0dedd61df1d0acf6e21",
+    "sintaxe": "ok",
+    "sinais": {}
+  },
+  "PandaScript/adm-lite/PPub.py": {
+    "tipo": "Python",
+    "bytes": 9965,
+    "sha256": "1c21a922465b250e30b49d6bcfbb692f5125b4d39f6447334f533dc118995e58",
+    "sintaxe": "erro 312",
+    "sinais": {}
+  },
+  "PandaScript/adm-lite/cabecalho": {
+    "tipo": "Shell",
+    "bytes": 39292,
+    "sha256": "75769231b0c8b15062dcf8ac066204338652f7aec6dbbe5a99dca7dbaa747dcf",
+    "sintaxe": "ok",
+    "sinais": {
+      "remoto": [
+        91,
+        274,
+        383,
+        638
+      ],
+      "senha": [
+        62,
+        381,
+        558,
+        582,
+        650,
+        680,
+        700
+      ],
+      "permissao": [
+        539,
+        633
+      ],
+      "persistencia": [
+        283
+      ],
+      "url_legada": [
+        91,
+        272,
+        274,
+        275,
+        383,
+        391,
+        638
+      ]
+    }
+  },
+  "PandaScript/adm-lite/fai2ban": {
+    "tipo": "Shell",
+    "bytes": 13674,
+    "sha256": "9d55c7bea00843700536720065ba0d83e9c04b3f795f2168d702b488c870933b",
+    "sintaxe": "ok",
+    "sinais": {}
+  },
+  "PandaScript/adm-lite/ferramentas": {
+    "tipo": "Shell",
+    "bytes": 16834,
+    "sha256": "95f2c9aeeac0c031a5fd12a38eb8fe35cf20fbae09f4197db31877c8eddb0e5d",
+    "sintaxe": "ok",
+    "sinais": {
+      "remoto": [
+        39,
+        66
+      ],
+      "senha": [
+        7,
+        50
+      ],
+      "permissao": [
+        579
+      ],
+      "url_legada": [
+        66
+      ]
+    }
+  },
+  "PandaScript/adm-lite/menu": {
+    "tipo": "Shell",
+    "bytes": 38440,
+    "sha256": "a5ebe445a70e631b1f03ba094c8498d21e4dd797d2df2504b3cc975ceef27feb",
+    "sintaxe": "ok",
+    "sinais": {
+      "TLS": [
+        6,
+        406
+      ],
+      "remoto": [
+        100,
+        109,
+        110,
+        111,
+        116,
+        131,
+        134,
+        205,
+        224,
+        266,
+        308,
+        311,
+        314,
+        529,
+        629
+      ],
+      "senha": [
+        607,
+        619,
+        620,
+        628,
+        707,
+        712,
+        861
+      ],
+      "limpeza": [
+        914
+      ],
+      "persistencia": [
+        967,
+        968
+      ],
+      "url_legada": [
+        11,
+        100,
+        134,
+        161,
+        187,
+        205,
+        224,
+        266,
+        308,
+        629,
+        640,
+        643,
+        870
+      ],
+      "dados": [
+        14
+      ]
+    }
+  },
+  "PandaScript/adm-lite/menu_credito": {
+    "tipo": "texto",
+    "bytes": 46,
+    "sha256": "c1b723729a3f351f4b4b59712e92b2d81311ad92a84395c60d6a887cd03e4a36",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/adm-lite/name": {
+    "tipo": "texto",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/adm-lite/payloads": {
+    "tipo": "texto",
+    "bytes": 38476,
+    "sha256": "8b5f6c772f1534a3936dd331c4bd1b1e47a934c96c33bbc374931b5e496e82e5",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/adm-lite/shadowsocks.sh": {
+    "tipo": "Shell",
+    "bytes": 37319,
+    "sha256": "dfb6f6c82c6a25989ae66549fd1dad5222e935cd5bf3beef79830fd730c399c7",
+    "sintaxe": "ok",
+    "sinais": {
+      "TLS": [
+        241,
+        276
+      ],
+      "eval": [
+        1
+      ],
+      "dados": [
+        1039
+      ]
+    }
+  },
+  "PandaScript/adm-lite/ultrahost": {
+    "tipo": "Shell",
+    "bytes": 2998,
+    "sha256": "45047b82bbf59b9de5a6024f2401ce9a280bd61a397b2083abd083dab5d5e5e3",
+    "sintaxe": "ok",
+    "sinais": {}
+  },
+  "PandaScript/adm-lite/usercodes": {
+    "tipo": "Shell",
+    "bytes": 144292,
+    "sha256": "f5a9a7838be8ed73f63be7d4bfa94963deb868d477389806a32af018820e5837",
+    "sintaxe": "ok",
+    "sinais": {
+      "credencial": [
+        18
+      ],
+      "TLS": [
+        127,
+        3745,
+        3782,
+        3789
+      ],
+      "remoto": [
+        689,
+        1283,
+        1301
+      ],
+      "PAM": [
+        3757,
+        3800
+      ],
+      "senha": [
+        6,
+        7,
+        10,
+        104,
+        350,
+        355,
+        507,
+        587,
+        741,
+        783,
+        791,
+        797,
+        799,
+        831,
+        856,
+        932,
+        937,
+        958,
+        1131,
+        1140,
+        1149,
+        1596,
+        1634,
+        1643,
+        1650,
+        1653,
+        1660,
+        1694,
+        1758,
+        1785,
+        1801,
+        1825,
+        1836,
+        1871,
+        1880,
+        1887,
+        2062,
+        2082,
+        2092,
+        2100,
+        2106,
+        2107,
+        2138,
+        2146,
+        2218,
+        2284,
+        2335,
+        2342,
+        2343,
+        2396,
+        2399,
+        2437,
+        2449,
+        2461,
+        2533
+      ],
+      "url_legada": [
+        230,
+        689,
+        1283,
+        1289,
+        1301,
+        1317,
+        3745,
+        3960
+      ],
+      "dados": [
+        176
+      ]
+    }
+  },
+  "PandaScript/adm-lite/ws-j.sh": {
+    "tipo": "Shell",
+    "bytes": 15457,
+    "sha256": "dddddcbc44a0ac1b5e96e1828d0f91c23e950281f8d1c84859637437b9f75e06",
+    "sintaxe": "ok",
+    "sinais": {
+      "remoto": [
+        2
+      ],
+      "SSH": [
+        54,
+        63,
+        82,
+        91,
+        120,
+        129,
+        148,
+        157
+      ],
+      "url_legada": [
+        299,
+        362
+      ]
+    }
+  },
+  "PandaScript/authSSH": {
+    "tipo": "Shell",
+    "bytes": 2381,
+    "sha256": "f5a5ebf37c92d4c6df078c52fa8712a71764548f03dcc88cb8693a44b282a6c9",
+    "sintaxe": "ok",
+    "sinais": {
+      "senha": [
+        35,
+        40
+      ]
+    }
+  },
+  "PandaScript/hysteria.service": {
+    "tipo": "texto",
+    "bytes": 352,
+    "sha256": "3a5c6cb83e49e9e56f287fc38101265b6c05b6397e734c151cf4e882b8ed82b6",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "PandaScript/instalar_bo.sh": {
+    "tipo": "Shell",
+    "bytes": 6701,
+    "sha256": "ab16ab14faebc9b6476b2922f0ba61786698efc14431b8ddf1421d503d9daf9e",
+    "sintaxe": "ok",
+    "sinais": {
+      "senha": [
+        10
+      ],
+      "url_legada": [
+        102,
+        108,
+        114,
+        116
+      ]
+    }
+  },
+  "PandaScript/install": {
+    "tipo": "Shell",
+    "bytes": 1641,
+    "sha256": "3bce5b67c9f242fc91da3c4d799946ad782f6ac4d897c52eb47d1fbd533d458c",
+    "sintaxe": "ok",
+    "sinais": {
+      "eval": [
+        25
+      ],
+      "url_legada": [
+        41
+      ]
+    }
+  },
+  "PandaScript/install2": {
+    "tipo": "Shell",
+    "bytes": 17635,
+    "sha256": "69336774f17c19f2121df01618cb1c35f6cabbfbc64de92f2fde21f59a0aeae2",
+    "sintaxe": "ok",
+    "sinais": {
+      "eval": [
+        117
+      ],
+      "url_legada": [
+        421,
+        427,
+        487,
+        511,
+        520
+      ],
+      "dados": [
+        529,
+        537
+      ]
+    }
+  },
+  "PandaScript/menu_inst": {
+    "tipo": "Shell",
+    "bytes": 158794,
+    "sha256": "02b6be28b44ac6818502d7aa66c8198c138750e9455fc3add942db0001b61461",
+    "sintaxe": "ok",
+    "sinais": {
+      "credencial": [
+        14
+      ],
+      "TLS": [
+        123,
+        330,
+        3089,
+        3737
+      ],
+      "remoto": [
+        13,
+        1857,
+        1908,
+        2028,
+        2071,
+        2231,
+        2264,
+        2274,
+        2412,
+        2432,
+        2516,
+        2519,
+        2569,
+        2785,
+        3260,
+        3286,
+        3692,
+        4332,
+        4367,
+        4370,
+        4374,
+        4378
+      ],
+      "PAM": [
+        1457
+      ],
+      "SSH": [
+        522,
+        531,
+        552,
+        561,
+        3699,
+        3700,
+        3702,
+        3703
+      ],
+      "senha": [
+        100,
+        2294,
+        2390,
+        2402,
+        2403,
+        2411,
+        3058,
+        3370,
+        3787,
+        3810,
+        4060,
+        4061,
+        4242,
+        4297
+      ],
+      "permissao": [
+        3180
+      ],
+      "url_legada": [
+        13,
+        226,
+        1857,
+        1861,
+        1879,
+        1908,
+        1912,
+        2028,
+        2264,
+        2274,
+        2286,
+        2348,
+        2372,
+        2412,
+        2432,
+        3179,
+        3286,
+        3401,
+        3487,
+        3568,
+        3578,
+        3692,
+        3732,
+        3734,
+        4332,
+        4336,
+        4357,
+        4367,
+        4370,
+        4374,
+        4378,
+        4392,
+        4411
+      ],
+      "dados": [
+        172,
+        338
+      ]
+    }
+  },
+  "PandaScript/setup": {
+    "tipo": "Shell",
+    "bytes": 11651,
+    "sha256": "faaf5537d447020becef875caaac1c5862236ec0410522e6782df62c71e7fb69",
+    "sintaxe": "ok",
+    "sinais": {
+      "PAM": [
+        67
+      ],
+      "url_legada": [
+        10,
+        30
+      ]
+    }
+  },
+  "README.md": {
+    "tipo": "texto",
+    "bytes": 1642,
+    "sha256": "dc66cd7e81e012797c2bc8c3690761bed08fc8baaa4dc8191cbab1508e51dd53",
+    "sintaxe": "-",
+    "sinais": {
+      "url_legada": [
+        9
+      ],
+      "dados": [
+        13
+      ]
+    }
+  },
+  "SCRIPTS/C-SSR.sh": {
+    "tipo": "Shell",
+    "bytes": 83757,
+    "sha256": "8b5ab62cb0f88511800bd34ef8ca271d3ded35dac36ca672808c43d0338ec3cb",
+    "sintaxe": "ok",
+    "sinais": {
+      "TLS": [
+        72,
+        898,
+        922,
+        929,
+        943,
+        946,
+        1067,
+        1078,
+        1597,
+        1674,
+        1694,
+        1827,
+        1832,
+        1947,
+        1948,
+        1958
+      ],
+      "senha": [
+        143
+      ]
+    }
+  },
+  "SCRIPTS/bhttp-menu.sh": {
+    "tipo": "Shell",
+    "bytes": 9219,
+    "sha256": "6e6b3a5b747e8c90b8561b586149531940187a432ea663ca1a3b5759065c3741",
+    "sintaxe": "ok",
+    "sinais": {
+      "url_legada": [
+        50
+      ]
+    }
+  },
+  "SCRIPTS/bot_codes-ant.sh": {
+    "tipo": "Shell",
+    "bytes": 25591,
+    "sha256": "f43d6d58f3eb403b466e3a6a54559cc458864ef371bc0839132556d2a88819dc",
+    "sintaxe": "ok",
+    "sinais": {
+      "remoto": [
+        5,
+        632
+      ],
+      "senha": [
+        257,
+        262,
+        347,
+        361,
+        385,
+        406,
+        419,
+        420,
+        455,
+        479,
+        502,
+        525,
+        550,
+        565,
+        566,
+        580,
+        583,
+        586,
+        598,
+        601,
+        602,
+        655,
+        661,
+        689
+      ],
+      "limpeza": [
+        3
+      ]
+    }
+  },
+  "SCRIPTS/btun-full-install.zip": {
+    "tipo": "pacote",
+    "bytes": 17992516,
+    "sha256": "071d6555289f9addc78848b7205b20e1f3eea2524c10efc7877ef00725a3e5a7",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "SCRIPTS/budp.sh": {
+    "tipo": "Shell",
+    "bytes": 3491,
+    "sha256": "576442c4a6f475f74c399c269f1d292a610956bfa5c8c6c9a056db4dd460d4fc",
+    "sintaxe": "ok",
+    "sinais": {}
+  },
+  "SCRIPTS/certificadossl.sh": {
+    "tipo": "Shell",
+    "bytes": 11122,
+    "sha256": "d2952bb431e308f63e040665ffb1ee708f6c73ae9db8b33f21a412ca12c66c2a",
+    "sintaxe": "ok",
+    "sinais": {
+      "remoto": [
+        8,
+        9
+      ],
+      "dados": [
+        265
+      ]
+    }
+  },
+  "SCRIPTS/clash-beta.sh": {
+    "tipo": "Shell",
+    "bytes": 83690,
+    "sha256": "52ccbdbd4f9a4a9a96fd6de66f42f118f229408136f1456ec76a8e654eb7e0dd",
+    "sintaxe": "ok",
+    "sinais": {
+      "TLS": [
+        118
+      ],
+      "remoto": [
+        128,
+        2007
+      ],
+      "senha": [
+        230,
+        321,
+        2083,
+        2088
+      ]
+    }
+  },
+  "SCRIPTS/clash.sh": {
+    "tipo": "Shell",
+    "bytes": 50811,
+    "sha256": "212dba6b9b20549a14b08853deb7011d9fb6f83400b5ef06a7bea5b19f95175f",
+    "sintaxe": "ok",
+    "sinais": {}
+  },
+  "SCRIPTS/clientes-v2ray/README.md": {
+    "tipo": "texto",
+    "bytes": 655,
+    "sha256": "401d66ab316fb085149c2af49fc619c984e1f297a9449c7f4a660148f38dabea",
+    "sintaxe": "-",
+    "sinais": {
+      "dados": [
+        5
+      ]
+    }
+  },
+  "SCRIPTS/clientes-v2ray/clientes.sh": {
+    "tipo": "Shell",
+    "bytes": 6970,
+    "sha256": "54bf00fba87584fc0863321e03f49369832da52f4fe3f95566f8281622edaac2",
+    "sintaxe": "ok",
+    "sinais": {}
+  },
+  "SCRIPTS/clientes-v2ray/install v2ray": {
+    "tipo": "Shell",
+    "bytes": 7810,
+    "sha256": "b33897ab198e2a7e6d1b8f10ab7b153ad6a99e3405ccfa634c538bb071106fed",
+    "sintaxe": "ok",
+    "sinais": {
+      "remoto": [
+        79,
+        84,
+        89,
+        161,
+        224
+      ]
+    }
+  },
+  "SCRIPTS/clientes-v2ray/install.sh": {
+    "tipo": "Shell",
+    "bytes": 4245,
+    "sha256": "79943a236eafc37d018f5bcfe1a249f4684deff00d6a9b8db242238d0c192556",
+    "sintaxe": "ok",
+    "sinais": {
+      "dados": [
+        19
+      ]
+    }
+  },
+  "SCRIPTS/clientes-v2ray/log": {
+    "tipo": "texto",
+    "bytes": 1066,
+    "sha256": "64d2c373f60075707f37139e02e322632db55a77d0e8595e4ee9bcc68af9e1bd",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "SCRIPTS/clientes-v2ray/noti": {
+    "tipo": "texto",
+    "bytes": 53,
+    "sha256": "6874751470e2f116cd8e447e574ffd26ba1b49afe322f2eef0e79f08c72a3db5",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "SCRIPTS/clientes-v2ray/v2.sh": {
+    "tipo": "Shell",
+    "bytes": 57135,
+    "sha256": "8708d25516cb32f667ea104b65570c51785f272defb69e874d794350a9ebc655",
+    "sintaxe": "ok",
+    "sinais": {
+      "permissao": [
+        1302
+      ],
+      "url_legada": [
+        80,
+        88,
+        988,
+        1469,
+        1479
+      ],
+      "dados": [
+        1490
+      ]
+    }
+  },
+  "SCRIPTS/clientes-v2ray/v2ctl.zip": {
+    "tipo": "pacote",
+    "bytes": 4446525,
+    "sha256": "582d98f0d02c2b05cc9dfa7ce48cd303cfa8678e7b11e1cb150782834ac13ec0",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "SCRIPTS/clientes-v2ray/versión": {
+    "tipo": "texto",
+    "bytes": 5,
+    "sha256": "c15e4b6ca43bb6c7b25fac1f8522fa5f15e6877e956f4a70a85bec767d34bccf",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "SCRIPTS/dnsNN.sh": {
+    "tipo": "Shell",
+    "bytes": 2219,
+    "sha256": "150f59412180b0478290c1a168f156773d6d3a06a3a6f177ce065fdc5a96459a",
+    "sintaxe": "ok",
+    "sinais": {
+      "remoto": [
+        3
+      ]
+    }
+  },
+  "SCRIPTS/front.sh": {
+    "tipo": "Shell",
+    "bytes": 7963,
+    "sha256": "b42d0e462ab766ecd05516eb04211376e960c2402f3661a7ef7d8513869ad2c0",
+    "sintaxe": "ok",
+    "sinais": {
+      "remoto": [
+        223
+      ]
+    }
+  },
+  "SCRIPTS/funciones.sh": {
+    "tipo": "Shell",
+    "bytes": 21921,
+    "sha256": "325b9e8d7603b89a23d8bf661cecf51889851e57e2eb50bdc46e3027ac6e5cd3",
+    "sintaxe": "ok",
+    "sinais": {
+      "remoto": [
+        3,
+        147,
+        218
+      ],
+      "senha": [
+        233
+      ]
+    }
+  },
+  "SCRIPTS/hcr-manager": {
+    "tipo": "Shell",
+    "bytes": 23262,
+    "sha256": "063fb48d8a25900d57e4cf5edd2ad698b0721da316f02d89ed739b0fc09aa3b4",
+    "sintaxe": "ok",
+    "sinais": {}
+  },
+  "SCRIPTS/mod-v2ray.sh": {
+    "tipo": "Shell",
+    "bytes": 22147,
+    "sha256": "35727c2494ae97d8a080eff14331a6dcf25b0305dc6a4e56bf6a6158c437db3b",
+    "sintaxe": "ok",
+    "sinais": {
+      "remoto": [
+        17,
+        110,
+        380
+      ],
+      "senha": [
+        635,
+        663
+      ],
+      "permissao": [
+        304,
+        364,
+        458
+      ]
+    }
+  },
+  "SCRIPTS/root-pass.sh": {
+    "tipo": "Shell",
+    "bytes": 4557,
+    "sha256": "0899593a0a1f7e3e1a9082674504e3338dde387961394a64ec2567c33f6eb2ea",
+    "sintaxe": "ok",
+    "sinais": {
+      "remoto": [
+        4
+      ],
+      "SSH": [
+        72,
+        73,
+        75,
+        76,
+        78,
+        79,
+        81,
+        82,
+        84,
+        86,
+        87
+      ],
+      "senha": [
+        28,
+        94,
+        99,
+        102,
+        103
+      ],
+      "dados": [
+        10
+      ]
+    }
+  },
+  "SCRIPTS/setup.sh": {
+    "tipo": "Shell",
+    "bytes": 11696,
+    "sha256": "a72018e3778a98a31d0821c8b875ae1d96c6cfa276ae7d804318bd8b9cbe5b47",
+    "sintaxe": "ok",
+    "sinais": {
+      "SSH": [
+        222,
+        224,
+        225,
+        227
+      ],
+      "senha": [
+        249
+      ],
+      "url_legada": [
+        28
+      ]
+    }
+  },
+  "SCRIPTS/socks5.sh": {
+    "tipo": "Shell",
+    "bytes": 3642,
+    "sha256": "f153094bfc42c0139e54a10d4cfd768046596a03b38da3139bd4a79d89e397c9",
+    "sintaxe": "ok",
+    "sinais": {
+      "TLS": [
+        69
+      ],
+      "senha": [
+        48
+      ]
+    }
+  },
+  "SCRIPTS/sslh-back3.sh": {
+    "tipo": "Shell",
+    "bytes": 8192,
+    "sha256": "9a61bce4db8f62e6c707ed9ebd68affb55fa47996579b8328fd5ba64b330fcc7",
+    "sintaxe": "ok",
+    "sinais": {
+      "permissao": [
+        10,
+        17
+      ]
+    }
+  },
+  "SCRIPTS/swapfile.sh": {
+    "tipo": "Shell",
+    "bytes": 5685,
+    "sha256": "e6100ac3eeeb58dc45f8e08d47cca6d4c82a23580dba9a5fb3bbf6b0353e77f2",
+    "sintaxe": "ok",
+    "sinais": {}
+  },
+  "SCRIPTS/tcp.sh": {
+    "tipo": "Shell",
+    "bytes": 25858,
+    "sha256": "4d8b2d6851e32e94d94f097a211ae7f40adf1d7f9a7a22328b7f94ff61f679bf",
+    "sintaxe": "ok",
+    "sinais": {
+      "TLS": [
+        36,
+        37,
+        38,
+        63,
+        69,
+        70,
+        99,
+        101,
+        147,
+        164,
+        188,
+        205,
+        230,
+        274,
+        329,
+        336
+      ],
+      "remoto": [
+        3,
+        99,
+        101,
+        230,
+        274
+      ],
+      "dados": [
+        252
+      ]
+    }
+  },
+  "SCRIPTS/token.sh": {
+    "tipo": "Shell",
+    "bytes": 56,
+    "sha256": "d4e9cd88bf77504644aeb9c3f17dca9f2c73cc94036160a164abb9c1388222e5",
+    "sintaxe": "ok",
+    "sinais": {
+      "credencial": [
+        1
+      ]
+    }
+  },
+  "SCRIPTS/trojan-nao.sh": {
+    "tipo": "Shell",
+    "bytes": 16544,
+    "sha256": "442a34fd43e6b456054329bb714f1f049ee9e23f1900a490f0a6419fd7eca587",
+    "sintaxe": "ok",
+    "sinais": {
+      "senha": [
+        101
+      ]
+    }
+  },
+  "SCRIPTS/tumbs.sh": {
+    "tipo": "Shell",
+    "bytes": 8511,
+    "sha256": "cde03baaea28dfa56c42b6756e265436a158b6f5b1fe884bf1d89f457ed7e7ca",
+    "sintaxe": "ok",
+    "sinais": {
+      "limpeza": [
+        8,
+        29,
+        31
+      ],
+      "persistencia": [
+        85
+      ]
+    }
+  },
+  "SCRIPTS/ultimate_botv2.sh": {
+    "tipo": "Shell",
+    "bytes": 108578,
+    "sha256": "c11280c5355856532c5d9369ae016f310eabb4f8dd811e8ca489896e04f7eb7e",
+    "sintaxe": "ok",
+    "sinais": {
+      "senha": [
+        439,
+        480,
+        535,
+        591,
+        632,
+        652,
+        653,
+        668,
+        715,
+        720,
+        817,
+        840,
+        844,
+        882,
+        940,
+        950,
+        963,
+        964,
+        998,
+        1032,
+        1046,
+        1048,
+        1063,
+        1077,
+        1079,
+        1216,
+        1224,
+        1237,
+        1239,
+        1242,
+        1243,
+        1320,
+        1380,
+        1382,
+        1386,
+        1388,
+        1495,
+        1611,
+        1726,
+        1993,
+        1996,
+        1999,
+        2008,
+        2010,
+        2171
+      ],
+      "dados": [
+        1505,
+        1621,
+        1736,
+        1849,
+        1964,
+        2145
+      ]
+    }
+  },
+  "SCRIPTS/updateadm": {
+    "tipo": "texto",
+    "bytes": 12379,
+    "sha256": "649b73cce26a5419742bd529369c84b49e7ec779a67f71d4d2992b1a9707eec3",
+    "sintaxe": "-",
+    "sinais": {
+      "TLS": [
+        103,
+        129,
+        219,
+        252
+      ],
+      "remoto": [
+        216
+      ],
+      "senha": [
+        226,
+        231,
+        233
+      ],
+      "permissao": [
+        104,
+        154
+      ],
+      "limpeza": [
+        32
+      ],
+      "dados": [
+        83
+      ]
+    }
+  },
+  "SCRIPTS/vpn.sh": {
+    "tipo": "Shell",
+    "bytes": 12040,
+    "sha256": "d1ef1ce772afa2cd5f19860e296a4a791a2b4cf75531fd4b8be6dd7a81379fbb",
+    "sintaxe": "ok",
+    "sinais": {}
+  },
+  "SCRIPTS/x-ui.sh": {
+    "tipo": "Shell",
+    "bytes": 3063517,
+    "sha256": "9d0b7749e844ea8af0d7e56e77da29d650a1714d517b2660a683407ac21bae01",
+    "sintaxe": "ok",
+    "sinais": {}
+  },
+  "SCRIPTS/zerossl.sh": {
+    "tipo": "Shell",
+    "bytes": 12528,
+    "sha256": "5ffadfea3076c6a25e927bced531f5afbd29ae7c561078da4e6dca43edb098da",
+    "sintaxe": "ok",
+    "sinais": {
+      "remoto": [
+        3
+      ]
+    }
+  },
+  "Source-List/10.list": {
+    "tipo": "texto",
+    "bytes": 462,
+    "sha256": "21b3e54208547c25ccc71ae15cdc0580f722edefd2787c75380c67eb79f7e5e6",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "Source-List/11.list": {
+    "tipo": "texto",
+    "bytes": 474,
+    "sha256": "30204a150734c65305b8712d3ac011fd77348eed96c58dcfbea3ad7b57018aee",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "Source-List/14.04.list": {
+    "tipo": "texto",
+    "bytes": 693,
+    "sha256": "265d529108581236ba1a302567b58d15c45494c2e653eeba8f5d5335932eead6",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "Source-List/16.04.list": {
+    "tipo": "texto",
+    "bytes": 693,
+    "sha256": "d7c8c0498beb8e7a839d1b00a083982737e0241389c44c9c47b60dc3f94d2c00",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "Source-List/18.04.list": {
+    "tipo": "texto",
+    "bytes": 599,
+    "sha256": "95c0717ca477a72272be7a0d485931cbb9a1d1b609b3fef3914a3a2a255c4d89",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "Source-List/20.04.list": {
+    "tipo": "texto",
+    "bytes": 683,
+    "sha256": "18b5114064ea1da9c3870d9eb93b96cfcdef0b0d101ffa1c46481707618efd47",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "Source-List/20.10.list": {
+    "tipo": "texto",
+    "bytes": 693,
+    "sha256": "80f4339812816d1784b2d552609667ebd7f06f4efb3b56ba098bf64c29787b54",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "Source-List/21.04.list": {
+    "tipo": "texto",
+    "bytes": 703,
+    "sha256": "1297ee0c1d1dc362fe748e44f32ba13355cdd9e9c9568b744e6fa67e17b55c6c",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "Source-List/21.10.list": {
+    "tipo": "texto",
+    "bytes": 693,
+    "sha256": "90c43f45bb2315eef4d809fbca03601b632c72362d9444f30c405f223bb727d4",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "Source-List/22.04.list": {
+    "tipo": "texto",
+    "bytes": 683,
+    "sha256": "56eca5d02e062847a5933d4eb4b7f55451470994b36c5210fdbe7e8e4e74e5ea",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "Source-List/8.list": {
+    "tipo": "texto",
+    "bytes": 461,
+    "sha256": "38968c742bd8a5d586cfed7a2a1f478b2988f9a45b2046e32ebd8ea1494ea6cd",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "Source-List/9.list": {
+    "tipo": "texto",
+    "bytes": 467,
+    "sha256": "e751a9b741117465a25c6aeaed44625f25a65ad69c09cb508cf7849140b7b5d8",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "Source-List/README.md": {
+    "tipo": "texto",
+    "bytes": 106,
+    "sha256": "189ffe5acfd4e4179735570816e876e278cca389693e4e50868dc8757465367e",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "Vercion": {
+    "tipo": "texto",
+    "bytes": 3,
+    "sha256": "a580f9d651062774b5ea0daf2a6741d3b077af849d45006b56df538ef7169795",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "config/ip-generador.txt": {
+    "tipo": "texto",
+    "bytes": 12,
+    "sha256": "78e3a09b5e48474c726c6990c1cd3c4dbdf729a824f75cef5a8301380850e648",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "config/nginx.conf": {
+    "tipo": "texto",
+    "bytes": 1235,
+    "sha256": "0d1cc244536f9393ac4b6655eea081b05a3390f6bda65760a6b13900d5d37497",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "config/vps.conf": {
+    "tipo": "texto",
+    "bytes": 487,
+    "sha256": "63c635284bad6e00e8a8fe66cd3f86639977614e8a64aaa833f48b60f6013aed",
+    "sintaxe": "-",
+    "sinais": {
+      "senha": [
+        15
+      ]
+    }
+  },
+  "html/index.html": {
+    "tipo": "texto",
+    "bytes": 5439,
+    "sha256": "4bf33fc176b4856572ff9b3cd4da0e9f227db92a5d8e01c4c8a692ca5ec9929d",
+    "sintaxe": "-",
+    "sinais": {
+      "dados": [
+        106
+      ]
+    }
+  },
+  "javascript/proxy3.js": {
+    "tipo": "texto",
+    "bytes": 3937,
+    "sha256": "a0de0caabdc8c5cfde2cb633d08e67129eeca6a357ed5b7c62a68b23031dd9b1",
+    "sintaxe": "-",
+    "sinais": {}
+  },
+  "servicios/stunnel-5.65.tar.gz": {
+    "tipo": "pacote",
+    "bytes": 872293,
+    "sha256": "60c500063bd1feff2877f5726e38278c086f96c178f03f09d264a2012d6bf7fc",
+    "sintaxe": "-",
+    "sinais": {}
+  }
+}
