@@ -49,6 +49,67 @@ class Gestor(unittest.TestCase):
         self.assertRaises(t.Falha, t.localizar,'root')
 
 
+class Protocolos(unittest.TestCase):
+    def test_catalogo(self):
+        with patch.object(t.os, 'uname') as uname:
+            uname.return_value.machine = 'aarch64'
+            self.assertRaises(t.Falha, t.artefato, '30')
+            self.assertEqual(t.artefato('31')[0], 'btun-server-arm64')
+            uname.return_value.machine = 'x86_64'
+            for k in t.MODULOS:
+                self.assertIn(k, t.GRUPOS['8'][1])
+                self.assertIn(k, t.GRUPOS['9'][1])
+                self.assertRaises(t.Falha, t.validar_binario, k, b'alterado')
+
+    def test_modelos(self):
+        for k in ['13','30','32']:
+            config = t.modelo(k, 8080, 22)
+            self.assertIn(b'DynamicUser=yes',config)
+            self.assertIn(b'127.0.0.1:8080',config)
+            self.assertNotIn(b'0.0.0.0',config)
+            for porta in (0, 80, 65536, '8080\\nUser=root'):
+                self.assertRaises(t.Falha,t.modelo,k,porta,22)
+        self.assertRaises(t.Falha,t.modelo,'13',8080,8080)
+        self.assertRaises(t.Falha,t.modelo,'31',8080,22)
+
+    def test_btun_ausente(self):
+        with patch.object(t,'unidade',return_value={'LoadState':'not-found'}), patch.object(t,'comando') as cmd:
+            self.assertIn('PRÉVIA', t.gerenciar('31'))
+            cmd.assert_not_called()
+
+    def test_instalacao(self):
+        with t.tempfile.TemporaryDirectory() as pasta, patch.object(t,'PASTA',Path(pasta)/'lib'), \
+             patch.object(t,'UNIDADES',Path(pasta)), patch.object(t,'administrador'), patch.object(t,'seguro'), \
+             patch.object(t,'ler',side_effect=['8080','','s']*3), patch.object(t,'baixar',return_value=b'teste'), \
+             patch.object(t,'artefato',return_value=('nome',hashlib.sha256(b'teste').hexdigest())), \
+             patch.object(t,'unidade') as unidade, patch.object(t,'comando') as cmd:
+            arquivo = t.PASTA/'bilola-server'
+            nome = t.MODULOS['13'][2]
+            config = Path(pasta)/nome
+            ausente = {'LoadState':'not-found'}
+            ativo = dict(LoadState='loaded', FragmentPath=str(config), Id=nome, NeedDaemonReload='no',
+                         ExecStart='{ path=' + str(arquivo) + ' ; argv[]=... }')
+            unidade.side_effect = [ausente, ausente, ativo]
+            cmd.side_effect = [t.Falha('falha'), '', '']
+            self.assertRaises(t.Falha,t.preparar,'13')
+            self.assertFalse(arquivo.exists() or config.exists())
+            self.assertIn('INSTALADO',t.preparar('13'))
+            self.assertRaises(t.Falha,t.preparar,'13')
+            self.assertRaises(t.Falha,t.conferir_servico,'13',dict(ativo,DropInPaths='/extra'))
+            config.write_bytes(config.read_bytes()+b'User=root')
+            self.assertRaises(t.Falha,t.conferir_servico,'13',ativo)
+            self.assertEqual(arquivo.read_bytes(),b'teste')
+
+    def test_acao(self):
+        with patch.object(t,'administrador'), patch.object(t,'conferir_servico'), \
+             patch.object(t,'unidade',return_value=dict(LoadState='loaded',ActiveState='active')), \
+             patch.object(t,'ler',side_effect=['1','n','1','s']), patch.object(t,'comando') as cmd:
+            self.assertEqual(t.gerenciar('30'),t.CANCELADO)
+            cmd.assert_not_called()
+            self.assertIn('ATIVO',t.gerenciar('30'))
+            cmd.assert_called_once_with('/usr/bin/systemctl','start','turboscript-hcr.service')
+
+
 @unittest.skipUnless(Path('/.dockerenv').exists() and Path('/work/ambiente-descartavel').exists(),
                      'Exige o contêiner descartável de CI')
 class Integracao(unittest.TestCase):
