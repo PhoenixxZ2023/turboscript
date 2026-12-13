@@ -1,29 +1,59 @@
-------------------------------------------------------------------
+# **TURBOSCRIPT • GERENCIADOR DE VPS**
 
-<span style="text-align: center;"><span style="color: #00FF00; background-color: #000;"><big><strong>SCRIPT PANDA NO NECESITA KEY</big></span>
-<p style="text-align: center;">
-<span style="text-align: center;"><span style="color: #00FF00; background-color: #000;"><big><strong>VERIFICACIÓN DE KEY REMOVIDA</big></span>
-<p style="text-align: center;">
-<span style="text-align: center;"><span style="color: #00FF00; background-color: #000;"><big><strong>CÓDIGO DESENCRIPTADO COMPLETO Y LIBRE</big></span>
+**PORTUGUÊS DO BRASIL • VERSÃO DE TESTE PARA LINUX**
 
- apt update -y; apt upgrade -y; wget --inet4-only https://raw.githubusercontent.com/karl1999x/PandaScript/refs/heads/main/PandaScript/setup -O setup; chmod 755 setup; ./setup
+[**GUIA DE TESTE**](docs/TESTE.md) · [**BINÁRIOS**](https://github.com/PhoenixxZ2023/turboscript/releases/tag/binarios-v1) · [**VERIFICAÇÃO SHA-256**](SHA256SUMS)
 
+> **A INSTALAÇÃO COMPLETA ESTÁ SUSPENSA DURANTE A REVISÃO DE SEGURANÇA.**  
+> **O PAINEL CONSULTA DADOS REAIS DA VPS. OS CADASTROS DE USUÁRIOS E A ATIVAÇÃO DE PROTOCOLOS SÃO SIMULADOS E DESCARTADOS AO SAIR.**
 
-# **<font color="#FF4500">🐼 PandaScript 🐼</font>** ## **<font color="#1E90FF">By PandaHL001</font>** 😉 
-[https://t.me/PandaHL001](https://t.me/PandaHL001)
+## **TESTAR NA VPS**
 
-<p dir="auto">
-  <img src="https://gitlab.com/vladihl01/pandascript/-/raw/main/imagenes/Captura%20de%20pantalla%202024-09-11%20123421.png" alt="" width="500" height="550" />
-</p>
-  
-<p dir="auto">
-  <img src="https://gitlab.com/vladihl01/pandascript/-/raw/main/imagenes/Captura%20de%20pantalla%202024-10-08%20210700.png" alt="" width="500" height="550" />
-</p>
-  
-<p dir="auto">
-  <img src="https://gitlab.com/vladihl01/pandascript/-/raw/main/imagenes/Captura%20de%20pantalla%202024-09-11%20124105.png" alt="" width="500" height="550" />
-</p>
-  
-<p dir="auto">
-  <img src="https://gitlab.com/vladihl01/pandascript/-/raw/main/imagenes/Captura%20de%20pantalla%202024-10-22%20203748.png" alt="" width="500" height="550" />
-</p>
+**USE UMA CONTA COMUM COM PYTHON 3, WGET E SHA256SUM. NÃO É NECESSÁRIO USAR SUDO.**
+
+**O COMANDO ABAIXO BAIXA O PAINEL DESTE REPOSITÓRIO E CONFERE O SHA-256 ANTES DE ABRIR O MENU.**
+
+```bash
+(
+  set -e
+  pasta=$(mktemp -d)
+  trap 'rm -f -- "$pasta/TurboScript-teste.py"; rmdir -- "$pasta"' EXIT
+  arquivo="$pasta/TurboScript-teste.py"
+  wget -qO "$arquivo" https://raw.githubusercontent.com/PhoenixxZ2023/turboscript/eddc383fc4d1035d4a8dc3a2d44305137b35eaad/TurboScript-teste.py
+  printf '%s  %s\n' '587859064ce1e138fd9b014c94aed0ff1fc159130cd2a15c5889e18537073cbd' "$arquivo" | sha256sum -c -
+  python3 -I -B "$arquivo"
+)
+```
+
+**SE VOCÊ JÁ BAIXOU O PROJETO, EXECUTE NA PASTA PRINCIPAL**
+
+```bash
+python3 -I -B TurboScript-teste.py
+```
+
+## **OPÇÕES DO MENU**
+
+| **OPÇÃO** | **FUNÇÃO DISPONÍVEL NO TESTE** |
+|---|---|
+| **01** | **CRIAR, RENOVAR, BLOQUEAR E REMOVER CONTAS FICTÍCIAS** |
+| **02** | **CONSULTAR CPU, MEMÓRIA, DISCO E CONFIGURAÇÃO TCP** |
+| **03** | **CONSULTAR A MEMÓRIA EM USO** |
+| **04** | **DESINSTALAÇÃO DESATIVADA** |
+| **06** | **CONSULTAR SESSÕES SSH REGISTRADAS PELO SISTEMA** |
+| **07** | **CONSULTAR SWAP, TRÁFEGO ACUMULADO E FUSO HORÁRIO** |
+| **08** | **INÍCIO AUTOMÁTICO DESATIVADO** |
+| **09** | **SIMULAR A ATIVAÇÃO DE PROTOCOLOS E SERVIÇOS** |
+| **10** | **CONSULTAR O CATÁLOGO E CONFERIR BINÁRIOS LOCAIS** |
+| **00** | **VOLTAR OU SAIR** |
+
+**EM TELAS PEQUENAS, USE P PARA A PRÓXIMA PÁGINA E A PARA A ANTERIOR. O SÍMBOLO `?` INDICA UM DADO NÃO MEDIDO.**
+
+## **BINÁRIOS E SEGURANÇA**
+
+**OS 32 EXECUTÁVEIS LEGADOS PARA AMD64 E ARM64 ESTÃO NA [PRÉ-RELEASE](https://github.com/PhoenixxZ2023/turboscript/releases/tag/binarios-v1). PARA VERIFICÁ-LOS, COLOQUE OS ARQUIVOS NA PASTA `binarios-v1` DO DIRETÓRIO ATUAL E ESCOLHA 10 → 03.**
+
+**O SHA-256 CONFERE A INTEGRIDADE DOS ARQUIVOS. A SEGURANÇA DOS EXECUTÁVEIS AINDA ESTÁ EM ANÁLISE. NÃO EXECUTE OS INSTALADORES LEGADOS EM PRODUÇÃO.**
+
+## **CRÉDITOS**
+
+**PROJETO BASEADO NO PANDASCRIPT DE [PandaHL001](https://t.me/PandaHL001) E NO TRABALHO DE HENRY CHUMO (@ChumoGH).**
