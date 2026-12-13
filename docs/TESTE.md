@@ -19,3 +19,26 @@ A segunda chamada verifica a prévia, as três consultas de memória e a interru
 - Retirar da árvore atual os executáveis avulsos e pacotes migrados para a [pré-release](https://github.com/PhoenixxZ2023/turboscript/releases/tag/binarios-v1), além dos arquivos token.sh e da cópia adm-lite.tar.gz. Os arquivos antigos continuam no histórico. Com todos os anexos da pré-release numa pasta separada, use o SHA256SUMS desta revisão para conferir os 32 arquivos.
 
 **Atenção** — A proposta no GitHub não remove as credenciais embutidas nos scripts legados menu_inst e usercodes. Revogue os tokens no BotFather. O histórico público contém versões anteriores. As alterações adicionais nesses módulos existem apenas no pacote de revisão local. Nenhuma dessas versões foi homologada em produção.
+
+## Painel interativo em português
+
+O arquivo independente [TurboScript-teste.py](../TurboScript-teste.py) mostra a apresentação do menu em português. Foi gerado a partir do menu original com o hash conferido. É possível usá-lo sozinho, fora da árvore do projeto. O script requer Linux e Python 3 e pode rodar com uma conta comum.
+
+```bash
+python3 -I -B TurboScript-teste.py
+```
+
+Para imprimir uma tela sem navegar, acrescente `--resumo`. Digite 0 ou 00 para sair. Os dados vêm das estatísticas do Linux, que podem refletir o sistema hospedeiro em ambientes com contêineres. Um ponto de interrogação indica que o estado não foi medido.
+
+| Opção | Resultado do teste |
+|---|---|
+| 02 | CPU, memória e espaço em disco |
+| 03 | Memória usada sem limpeza de cache |
+| 06 | Totais de usuários e sessões SSH ativos registrados no systemd-logind, quando disponíveis. Sessões sem registro, como certos túneis SSH, podem ficar de fora. |
+| 09 | Arquivos da pré-release para a arquitetura detectada |
+| 10 | Verificação do manifesto embutido, sem baixar arquivos ou executar atualizações |
+| 01, 04, 07, 08 | Avisos de ações desativadas |
+
+A execução não exige acesso à rede. Nenhuma opção deste diagnóstico instala serviços ou altera a VPS. O script não substitui o comando menu.
+
+A partir do repositório, confira a reprodução do arquivo e a navegação com `python3 -I -B tools/teste_diagnostico.py`. Para gerar outra cópia, execute `python3 -I -B tools/gerar_teste.py > teste-local.py`.

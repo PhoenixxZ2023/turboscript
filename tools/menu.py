@@ -14,7 +14,8 @@ VALUES = {
 }
 
 
-def render(data, color=False):
+def render(data, color=False, values=None):
+    values = VALUES if values is None else values
     if hashlib.sha256(data).hexdigest() != ORIGINAL:
         raise ValueError('MENU DIFERENTE DO ORIGINAL. REVISE O ARQUIVO.')
     source = data.decode().split('start_menu () {', 1)[1].split('#chekKEY &>', 1)[0]
@@ -25,7 +26,7 @@ def render(data, color=False):
         elif line.startswith(('echo -e "', 'echo -ne "')):
             label = line.partition(' # ')[0].split('"', 1)[1].rsplit('"', 1)[0]
             label = label.replace('" && echo -e "', '').replace('$(msg -bra "', '').replace('")', '')
-            label = re.sub(r'\$\{([^}]+)\}|\$(\w+)', lambda m: VALUES[m[1] or m[2]], label)
+            label = re.sub(r'\$\{([^}]+)\}|\$(\w+)', lambda m: values[m[1] or m[2]], label)
             rows.append(label.replace(r'\033', '\033').replace(r'\e', '\033') + '\033[0m')
     screen = '\n'.join(rows)
     return screen if color else re.sub(r'\033\[[0-9;]*m', '', screen)
