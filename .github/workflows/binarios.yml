@@ -19,6 +19,7 @@ jobs:
       - name: Conferir catálogo e conteúdo sem executar os binários
         run: |
           python3 -I tools/binarios.py preparar
+          cmp SHA256SUMS dist/SHA256SUMS
           cd dist
           test "$(wc -l < SHA256SUMS)" = 32
           sha256sum --strict -c SHA256SUMS
