@@ -83,7 +83,7 @@ def modelo(chave, escuta, destino=None):
     tls = ''
     if chave == '14':
         tls = f'LoadCredential=cert:{PASTA}/xhttp.crt\nLoadCredential=key:{PASTA}/xhttp.key\n'
-        args += ' --tls-cert %d/cert --tls-key %d/key'
+        args += ' --tls-cert ${CREDENTIALS_DIRECTORY}/cert --tls-key ${CREDENTIALS_DIRECTORY}/key'
     return f"""[Unit]
 Description=TurboScript {nome}
 After=network.target

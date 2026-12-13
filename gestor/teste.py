@@ -122,7 +122,7 @@ class Protocolos(unittest.TestCase):
             self.assertEqual(key.read_bytes(),anterior)
             key.chmod(0o644)
             self.assertRaises(t.Falha,t.certificado_local)
-            self.assertIn(b'--tls-key %d/key',t.modelo('14',8443,22))
+            self.assertIn(b'--tls-key ${CREDENTIALS_DIRECTORY}/key',t.modelo('14',8443,22))
 
     def test_btun_local(self):
         unit=t.modelo('33',7301)
