@@ -173,8 +173,10 @@ def verificar(pasta):
 # Serviços próprios ficam restritos ao loopback. Unidades externas nunca são substituídas.
 MODULOS = {
     '13': ('BHTTP', 'bilola-server', 'turboscript-bhttp.service'),
+    '14': ('SSH_XHTTP • TLS', 'bilola-xhttp-server', 'turboscript-xhttp.service'),
     '30': ('HCR', 'hcr-server', 'turboscript-hcr.service'),
-    '31': ('BTUN', 'btun-server', 'btun-protocol.service'),
+    '31': ('BTUN • INSTALAÇÃO EXISTENTE', 'btun-server', 'btun-protocol.service'),
+    '33': ('BTUN LOCAL • TUN E PAM', 'btun-server', 'turboscript-btun.service'),
     '32': ('BADVPN UDPGW', 'badvpn-udpgw', 'turboscript-udpgw.service'),
 }
 PASTA = Path('/usr/local/lib/turboscript')
@@ -234,7 +236,14 @@ def modelo(chave, escuta, destino=None):
     local = porta(str(escuta))
     if local < 1024 or chave == '31':
         raise Falha('USE UMA PORTA LOCAL ENTRE 1024 E 65535 PARA UM SERVIÇO COMPATÍVEL.')
-    if chave == '32':
+    identidade = 'DynamicUser=yes'
+    dispositivos = 'PrivateDevices=yes'
+    if chave == '33':
+        identidade = 'User=ts-btun'
+        dispositivos = 'DevicePolicy=closed\nDeviceAllow=/dev/net/tun rw'
+        args = (f'--tcp-listen 127.0.0.1:{local} --udp-listen 127.0.0.1:{local} '
+                '--tun tsbtun0 --auth pam --pam-service turboscript-btun --subnet 10.77.0.0/16 --stats-file=')
+    elif chave == '32':
         args = f'--listen-addr 127.0.0.1:{local}'
     else:
         ssh = porta(str(destino))
@@ -243,24 +252,28 @@ def modelo(chave, escuta, destino=None):
         args = f'--listen 127.0.0.1:{local} --target 127.0.0.1:{ssh}'
         if chave == '30':
             args += ' --transport plain --max-download-frame 16384 --download-poll-timeout 6s'
+    tls = ''
+    if chave == '14':
+        tls = f'LoadCredential=cert:{PASTA}/xhttp.crt\nLoadCredential=key:{PASTA}/xhttp.key\n'
+        args += ' --tls-cert %d/cert --tls-key %d/key'
     return f"""[Unit]
 Description=TurboScript {nome}
 After=network.target
 
 [Service]
 Type=exec
-DynamicUser=yes
+{identidade}
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes
 PrivateTmp=yes
-PrivateDevices=yes
+{dispositivos}
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes
 CapabilityBoundingSet=
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
-ExecStart={PASTA/arquivo} {args}
+{tls}ExecStart={PASTA/arquivo} {args}
 
 [Install]
 WantedBy=multi-user.target
@@ -281,18 +294,27 @@ def preparar(chave):
     artefato(chave)
     if chave == '31':
         raise Falha('BTUN EXIGE REDE E AUTENTICAÇÃO JÁ CONFIGURADAS.')
+    if chave == '33':
+        requisitos_btun()
     local = porta(ler('PORTA LOCAL DE ESCUTA [1024–65535]'))
-    alvo = None if chave == '32' else porta(ler('PORTA SSH LOCAL [22]') or '22')
+    alvo = None if chave in ('32','33') else porta(ler('PORTA SSH LOCAL [22]') or '22')
     config = modelo(chave, local, alvo)
     if not confirmar(f'INSTALAR {nome} EM 127.0.0.1:{local} SEM INICIAR?'):
         return CANCELADO
     seguro(UNIDADES, True)
     seguro(PASTA.parent, True)
-    PASTA.mkdir(mode=0o755, exist_ok=True)
+    if not existe(PASTA):
+        PASTA.mkdir(mode=0o755)
+        PASTA.chmod(0o755)
     seguro(PASTA, True)
+    if not PASTA.stat().st_mode & 0o001:
+        raise Falha('O USUÁRIO DO SERVIÇO NÃO CONSEGUE ACESSAR O DIRETÓRIO DE BINÁRIOS.')
     binario, unidade_local = PASTA/arquivo, UNIDADES/servico
     if existe(binario) or existe(unidade_local) or unidade(chave).get('LoadState') != 'not-found':
         raise Falha('JÁ EXISTEM ARQUIVOS OU UMA UNIDADE. NADA SUBSTITUÍDO.')
+    porta_livre(chave,local)
+    if chave == '14':
+        certificado_local(criar=True)
     dados = baixar(chave)
     criados = []
     try:
@@ -343,9 +365,146 @@ def conferir_servico(chave, estado):
     if caminho.stat().st_size > LIMITE or not caminho.stat().st_mode & 0o111:
         raise Falha('EXECUTÁVEL INVÁLIDO.')
     mostrar(validar_binario(chave, caminho.read_bytes()))
+    if chave != '31':
+        return tuple(int(p) for p in portas)
 
 
-VERSAO = '1.0.0-rc2'
+def certificado_local(criar=False):
+    import ssl
+    crt, key = PASTA/'xhttp.crt', PASTA/'xhttp.key'
+    if criar and not existe(crt) and not existe(key):
+        with tempfile.TemporaryDirectory(dir=PASTA) as tmp:
+            a, b = Path(tmp)/'cert', Path(tmp)/'key'
+            comando('/usr/bin/openssl','req','-x509','-nodes','-newkey','rsa:2048',
+                    '-days','365','-subj','/CN=localhost','-addext','subjectAltName=IP:127.0.0.1,DNS:localhost',
+                    '-out',str(a),'-keyout',str(b))
+            b.chmod(0o600)
+            os.link(b,key)
+            try:
+                os.link(a,crt)
+            except BaseException:
+                key.unlink()
+                raise
+    if not crt.is_file() or not key.is_file() or key.stat().st_mode & 0o077:
+        raise Falha('VERIFIQUE xhttp.crt E xhttp.key EM /usr/local/lib/turboscript.')
+    seguro(crt)
+    seguro(key)
+    try:
+        ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER).load_cert_chain(crt,key,password='')
+    except OSError as erro:
+        raise Falha('CERTIFICADO E CHAVE TLS INCOMPATÍVEIS.') from erro
+    mostrar(comando('/usr/bin/openssl','x509','-noout','-checkend','0','-in',str(crt),'-fingerprint','-sha256'))
+
+
+def escutando(pid, local, udp=False):
+    if not re.fullmatch('[1-9][0-9]*',pid):
+        return False
+    saida = comando('/usr/bin/ss','-Hlunp' if udp else '-Hltnp','sport = :'+str(porta(str(local))))
+    for linha in saida.splitlines():
+        campos = linha.split()
+        if len(campos) >= 6 and campos[3] == f'127.0.0.1:{local}' and f'pid={pid},' in linha:
+            return True
+    return False
+
+
+def verificar_escuta(chave):
+    portas = conferir_servico(chave, unidade(chave))
+    for tentativa in range(12):
+        dados = unidade(chave)
+        pid = dados.get('MainPID','')
+        if (dados.get('ActiveState') == 'active' and escutando(pid,portas[0])
+                and (chave != '33' or escutando(pid,portas[0],udp=True))):
+            return f'{MODULOS[chave][0]} • ATIVO EM 127.0.0.1:{portas[0]}'
+        if dados.get('ActiveState') in ('failed','inactive'):
+            break
+        time.sleep(0.25)
+    raise Falha('ESCUTA NÃO CONFIRMADA. CONSULTE journalctl -u '+MODULOS[chave][2])
+
+
+def modificar(chave, acao):
+    administrador()
+    if chave == '31' or acao not in ('editar','remover'):
+        raise Falha('OPERAÇÃO INDISPONÍVEL.')
+    nome, arquivo, servico = MODULOS[chave]
+    caminho, binario = UNIDADES/servico, PASTA/arquivo
+    portas = conferir_servico(chave, unidade(chave))
+    antigo = caminho.read_bytes()
+    if acao == 'editar':
+        local = porta(ler(f'PORTA LOCAL [{portas[0]}]') or str(portas[0]))
+        ssh = None if chave in ('32','33') else porta(ler(f'PORTA SSH [{portas[1]}]') or str(portas[1]))
+        novo = modelo(chave, local, ssh)
+        if novo == antigo:
+            return 'PORTAS INALTERADAS.'
+        if local != portas[0]:
+            porta_livre(chave,local)
+        pergunta = f'ALTERAR PORTAS DE {nome}?'
+    else:
+        pergunta = f'REMOVER A UNIDADE E O BINÁRIO DE {nome}?'
+    if not confirmar(pergunta):
+        return CANCELADO
+    estado = unidade(chave)
+    conferir_servico(chave, estado)
+    if estado.get('ActiveState') != 'inactive':
+        raise Falha('PARE O SERVIÇO ANTES DE ALTERAR OU REMOVER.')
+    if acao == 'remover' and estado.get('UnitFileState') != 'disabled':
+        raise Falha('DESATIVE O INÍCIO AUTOMÁTICO NA OPÇÃO 08.')
+    if caminho.read_bytes() != antigo:
+        raise Falha('CONFIGURAÇÃO ALTERADA. TENTE NOVAMENTE.')
+    with tempfile.TemporaryDirectory(dir=UNIDADES) as tmp:
+        backup = Path(tmp)/'anterior'
+        os.link(caminho, backup)
+        try:
+            if acao == 'editar':
+                f = Path(tmp)/'unidade'
+                f.write_bytes(novo)
+                f.chmod(0o644)
+                os.replace(f,caminho)
+            else:
+                caminho.unlink()
+            comando('/usr/bin/systemctl','daemon-reload')
+            atualizado = unidade(chave)
+            if acao == 'editar':
+                conferir_servico(chave, atualizado)
+                return 'PORTAS ATUALIZADAS. SERVIÇO PARADO.'
+            if atualizado.get('LoadState') != 'not-found':
+                raise Falha('REMOÇÃO NÃO CONFIRMADA.')
+            binario.unlink()
+        except BaseException:
+            os.replace(backup,caminho)
+            comando('/usr/bin/systemctl','daemon-reload')
+            raise
+    return 'SERVIÇO REMOVIDO.' + (' CERTIFICADO E CHAVE PRESERVADOS.' if chave=='14' else '')
+
+
+def porta_livre(chave, local):
+    for argumento in (['-Hltn','-Hlun'] if chave=='33' else ['-Hltn']):
+        if comando('/usr/bin/ss', argumento, 'sport = :'+str(porta(str(local)))):
+            raise Falha('PORTA JÁ OCUPADA.')
+
+
+def requisitos_btun():
+    import json
+    if not Path('/dev/net/tun').is_char_device():
+        raise Falha('DISPOSITIVO TUN AUSENTE. CONSULTE O PROVEDOR DA VPS.')
+    perfil = Path('/etc/pam.d/turboscript-btun')
+    if not perfil.is_file() or not perfil.stat().st_size:
+        raise Falha('FALTA O PERFIL PAM DEDICADO /etc/pam.d/turboscript-btun.')
+    seguro(perfil)
+    try:
+        conta = pwd.getpwnam('ts-btun')
+    except KeyError:
+        raise Falha('FALTA A CONTA DE SERVIÇO ts-btun.') from None
+    dono = Path('/sys/class/net/tsbtun0/owner')
+    if (not conta.pw_uid or not conta.pw_gid or not dono.is_file()
+            or dono.read_text().strip() != str(conta.pw_uid)):
+        raise Falha('A INTERFACE TUN PERSISTENTE tsbtun0 DEVE PERTENCER A ts-btun.')
+    info = json.loads(comando('/usr/sbin/ip','-j','-4','addr','show','dev','tsbtun0'))
+    if not info or 'UP' not in info[0]['flags'] or not any(
+            a.get('local')=='10.77.0.1' and a.get('prefixlen')==16 for a in info[0]['addr_info']):
+        raise Falha('A INTERFACE tsbtun0 DEVE ESTAR ATIVA COM 10.77.0.1/16.')
+
+
+VERSAO = '1.0.0-rc3'
 BIN = Path('/usr/local/bin')
 ALVO = BIN/'turboscript'
 ATALHO = BIN/'menu'
@@ -569,9 +728,22 @@ def usuarios(op):
 
 
 # Somente unidades conhecidas. SSH é consultado, nunca parado ou reconfigurado.
-SERVICOS = {'1': ('OPENSSH', 'ssh.service', None), '4': ('SSL/TLS', 'stunnel4.service', 'stunnel4'),
-            '16': ('MULTIPLEXADOR SSLH', 'sslh.service', 'sslh')}
+SERVICOS = {
+    '1': ('OPENSSH • CONSULTA', 'ssh.service', None),
+    '2': ('DROPBEAR • CONSULTA', 'dropbear.service', None),
+    '3': ('OPENVPN', 'openvpn.service', 'openvpn'),
+    '4': ('SSL/TLS', 'stunnel4.service', 'stunnel4'),
+    '6': ('SQUID', 'squid.service', 'squid'),
+    '8': ('V2RAY', 'v2ray.service', 'v2ray'),
+    '9': ('XRAY • SERVIÇO EXISTENTE', 'xray.service', None),
+    '10': ('SHADOWSOCKS', 'shadowsocks-libev.service', 'shadowsocks-libev'),
+    '16': ('MULTIPLEXADOR SSLH', 'sslh.service', 'sslh'),
+    '18': ('SOCKS5 • DANTE', 'danted.service', 'dante-server'),
+    '24': ('FAIL2BAN', 'fail2ban.service', 'fail2ban'),
+    '29': ('NGINX', 'nginx.service', 'nginx'),
+}
 SERVICOS.update({k:(nome, servico, None) for k,(nome, _, servico) in MODULOS.items()})
+SERVICOS = dict(sorted(SERVICOS.items(), key=lambda par: int(par[0])))
 ESTADOS = dict(active='ATIVO', inactive='PARADO', failed='FALHA', activating='INICIANDO',
                deactivating='PARANDO', enabled='ATIVADO', disabled='DESATIVADO',
                static='ESTÁTICO', masked='BLOQUEADO', loaded='CARREGADO', **{'not-found':'AUSENTE'})
@@ -581,7 +753,7 @@ def unidade(chave):
     _, servico, _ = SERVICOS[chave]
     dados = comando('/usr/bin/systemctl', 'show', '--no-pager', '-p', 'LoadState',
                     '-p', 'ActiveState', '-p', 'UnitFileState', '-p', 'ExecStart',
-                    '-p', 'Id', '-p', 'FragmentPath', '-p', 'DropInPaths', '-p', 'NeedDaemonReload', servico)
+                    '-p', 'Id', '-p', 'MainPID', '-p', 'FragmentPath', '-p', 'DropInPaths', '-p', 'NeedDaemonReload', servico)
     return dict(l.split('=', 1) for l in dados.splitlines() if '=' in l)
 
 
@@ -601,8 +773,11 @@ def gerenciar(chave, inicio=False):
             return preparar(chave)
         if dados.get('LoadState') == 'loaded':
             conferir_servico(chave, dados)
+    elif chave == '9':
+        if dados.get('LoadState') != 'loaded':
+            return 'XRAY NÃO INSTALADO. SOMENTE UNIDADES EXISTENTES.'
     elif not pacote:
-        return 'SSH • SOMENTE CONSULTA PARA PRESERVAR O ACESSO À VPS.'
+        return nome + ' • SOMENTE CONSULTA PARA PRESERVAR O ACESSO À VPS.'
     if dados.get('LoadState') == 'not-found':
         if inicio:
             return 'SERVIÇO AUSENTE.'
@@ -615,7 +790,8 @@ def gerenciar(chave, inicio=False):
         mostrar('O APT PODE ATIVAR O SERVIÇO E ABRIR PORTAS. REVISE A CONFIGURAÇÃO.', 33)
         if not confirmar('INSTALAR ' + nome + ' PELO APT DA VPS?'):
             return CANCELADO
-        comando('/usr/bin/apt-get', '--no-remove', 'install', pacote, interativo=True)
+        comando('/usr/bin/apt-get', 'update', interativo=True)
+        comando('/usr/bin/apt-get', '--no-upgrade', '--no-remove', 'install', pacote, interativo=True)
         if unidade(chave).get('LoadState') != 'loaded':
             raise Falha('CONFIRA O PACOTE E A UNIDADE DO SERVIÇO.')
         return 'PACOTE INSTALADO. REVISE A CONFIGURAÇÃO ANTES DE USAR.'
@@ -623,21 +799,37 @@ def gerenciar(chave, inicio=False):
         return 'UNIDADE INDISPONÍVEL.'
     acoes = {'1':('enable','ATIVAR NO INÍCIO'), '2':('disable','DESATIVAR NO INÍCIO')} if inicio else {
              '1':('start','INICIAR'), '2':('stop','PARAR'), '3':('restart','REINICIAR')}
+    proprio = chave in MODULOS and chave != '31'
+    if proprio and not inicio:
+        acoes.update({'4':('editar','ALTERAR PORTAS'), '5':('remover','REMOVER SERVIÇO'),
+                      '6':('verificar','VERIFICAR ESCUTA E PROCESSO')})
     for n, (_, rotulo) in acoes.items():
         mostrar(f'[{n}] {rotulo}')
     mostrar('[0] VOLTAR')
     op = ler('OPÇÃO')
+    if re.fullmatch('0[0-9]',op):
+        op = op[1]
     if op in ('0', '00', ''):
         return CANCELADO
     if op not in acoes:
         return INVALIDA
     administrador()
     acao, nome_acao = acoes[op]
+    if acao in ('editar','remover'):
+        return modificar(chave, acao)
+    if acao == 'verificar':
+        return verificar_escuta(chave)
     if not confirmar(nome_acao + ' ' + nome + '? CONEXÕES PODEM SER INTERROMPIDAS.'):
         return CANCELADO
     if chave in MODULOS:
         conferir_servico(chave, unidade(chave))
+    if chave == '33' and acao in ('start','restart','enable'):
+        requisitos_btun()
+    if chave == '14' and acao in ('start','restart','enable'):
+        certificado_local()
     comando('/usr/bin/systemctl', acao, servico)
+    if proprio and acao in ('start', 'restart'):
+        return verificar_escuta(chave)
     novo = unidade(chave)
     concluido = {'enable':'enabled','disable':'disabled','start':'active','restart':'active','stop':'inactive'}[acao]
     if novo.get('UnitFileState' if inicio else 'ActiveState') != concluido:
@@ -694,7 +886,7 @@ GRUPOS = {
     '2': ('FERRAMENTAS', {'1':'CPU, RAM E DISCO', '2':'SWAP','3':'CONTROLE TCP',
                          '4':'TRÁFEGO ACUMULADO', '5':'DATA E FUSO HORÁRIO','6':'TEMPO LIGADO'}, diagnostico),
     '7': ('DIAGNÓSTICOS', {'1':'RECURSOS DA VPS','3':'ALGORITMO TCP','4':'TRÁFEGO','6':'TEMPO LIGADO'}, diagnostico),
-    '8': ('INÍCIO DOS SERVIÇOS', {k:v[0] for k,v in SERVICOS.items() if v[2] or k in MODULOS}, lambda n: gerenciar(n,True)),
+    '8': ('INÍCIO DOS SERVIÇOS', {k:v[0] for k,v in SERVICOS.items() if k not in ('1','2')}, lambda n: gerenciar(n,True)),
     '9': ('SERVIÇOS E PROTOCOLOS', {k:v[0] for k,v in SERVICOS.items()}, gerenciar),
     '10': ('ATUALIZAÇÃO E INTEGRIDADE', {'1':'VERSÃO E SHA-256 LOCAL','2':'CATÁLOGO POR ARQUITETURA',
             '3':'CONFERIR ARQUIVOS EM binarios-v1','4':'COMO ATUALIZAR','5':'RESTAURAR VERSÃO ANTERIOR'}, arquivos)

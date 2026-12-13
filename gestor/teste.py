@@ -62,9 +62,9 @@ class Protocolos(unittest.TestCase):
                 self.assertRaises(t.Falha, t.validar_binario, k, b'alterado')
 
     def test_modelos(self):
-        for k in ['13','30','32']:
+        for k in ['13','14','30','32','33']:
             config = t.modelo(k, 8080, 22)
-            self.assertIn(b'DynamicUser=yes',config)
+            self.assertIn(b'User=ts-btun' if k=='33' else b'DynamicUser=yes',config)
             self.assertIn(b'127.0.0.1:8080',config)
             self.assertNotIn(b'0.0.0.0',config)
             for porta in (0, 80, 65536, '8080\\nUser=root'):
@@ -80,7 +80,7 @@ class Protocolos(unittest.TestCase):
     def test_instalacao(self):
         with t.tempfile.TemporaryDirectory() as pasta, patch.object(t,'PASTA',Path(pasta)/'lib'), \
              patch.object(t,'UNIDADES',Path(pasta)), patch.object(t,'administrador'), patch.object(t,'seguro'), \
-             patch.object(t,'ler',side_effect=['8080','','s']*3), patch.object(t,'baixar',return_value=b'teste'), \
+             patch.object(t,'ler',side_effect=['8080','','s']*3), patch.object(t,'porta_livre'), patch.object(t,'baixar',return_value=b'teste'), \
              patch.object(t,'artefato',return_value=('nome',hashlib.sha256(b'teste').hexdigest())), \
              patch.object(t,'unidade') as unidade, patch.object(t,'comando') as cmd:
             arquivo = t.PASTA/'bilola-server'
@@ -100,8 +100,79 @@ class Protocolos(unittest.TestCase):
             self.assertRaises(t.Falha,t.conferir_servico,'13',ativo)
             self.assertEqual(arquivo.read_bytes(),b'teste')
 
+    def test_escuta_real(self):
+        import os
+        import socket
+        for udp in (False,True):
+            with socket.socket(type=socket.SOCK_DGRAM if udp else socket.SOCK_STREAM) as sock:
+                sock.bind(('127.0.0.1',0))
+                if not udp:
+                    sock.listen()
+                local=sock.getsockname()[1]
+                self.assertTrue(t.escutando(str(os.getpid()),local,udp))
+                self.assertFalse(t.escutando('99999999',local,udp))
+                self.assertRaises(t.Falha,t.porta_livre,'33',local)
+
+    def test_tls_local(self):
+        with t.tempfile.TemporaryDirectory() as tmp, patch.object(t,'PASTA',Path(tmp)), patch.object(t,'seguro'):
+            t.certificado_local(True)
+            key=t.PASTA/'xhttp.key'
+            anterior=key.read_bytes()
+            t.certificado_local(True)
+            self.assertEqual(key.read_bytes(),anterior)
+            key.chmod(0o644)
+            self.assertRaises(t.Falha,t.certificado_local)
+            self.assertIn(b'--tls-key %d/key',t.modelo('14',8443,22))
+
+    def test_btun_local(self):
+        unit=t.modelo('33',7301)
+        self.assertIn(b'--udp-listen 127.0.0.1:7301',unit)
+        self.assertIn(b'--auth pam --pam-service turboscript-btun',unit)
+        self.assertNotIn(b'CAP_NET_ADMIN',unit)
+        with patch.object(t,'administrador'), patch.object(t,'baixar') as baixar, \
+             patch.object(t,'requisitos_btun',side_effect=t.Falha):
+            self.assertRaises(t.Falha,t.preparar,'33')
+            baixar.assert_not_called()
+
+    def test_alteracao_e_remocao(self):
+        with t.tempfile.TemporaryDirectory() as tmp, patch.object(t,'UNIDADES',Path(tmp)), \
+             patch.object(t,'PASTA',Path(tmp)), patch.object(t,'administrador'), patch.object(t,'seguro'), \
+             patch.object(t,'validar_binario',return_value='OK'), patch.object(t,'porta_livre'), \
+             patch.object(t,'ler',side_effect=['9090','','s','9090','','s','s','s']), \
+             patch.object(t,'unidade') as unidade, patch.object(t,'comando') as cmd:
+            _,nome,servico=t.MODULOS['13']
+            caminho,binario=Path(tmp)/servico,Path(tmp)/nome
+            binario.write_bytes(b'fixture')
+            binario.chmod(0o755)
+            original=t.modelo('13',8080,22)
+            caminho.write_bytes(original)
+            estado=dict(LoadState='loaded',ActiveState='inactive',UnitFileState='disabled',
+                        FragmentPath=str(caminho),Id=servico,NeedDaemonReload='no',
+                        ExecStart='{ path='+str(binario)+' ; argv[]=... }')
+            unidade.return_value=estado
+            cmd.side_effect=[t.Falha('reload'), '']
+            self.assertRaises(t.Falha,t.modificar,'13','editar')
+            self.assertEqual(original,caminho.read_bytes())
+            cmd.side_effect=None
+            self.assertIn('ATUALIZADAS',t.modificar('13','editar'))
+            self.assertEqual(t.modelo('13',9090,22),caminho.read_bytes())
+            unidade.return_value=dict(estado,ActiveState='active')
+            self.assertRaises(t.Falha,t.modificar,'13','remover')
+            self.assertTrue(caminho.exists())
+            unidade.side_effect=[estado,estado,{'LoadState':'not-found'}]
+            self.assertIn('REMOVIDO',t.modificar('13','remover'))
+            self.assertFalse(caminho.exists() or binario.exists())
+
+    def test_pacotes_e_ssh(self):
+        with patch.object(t,'unidade',return_value={'LoadState':'not-found'}), patch.object(t,'comando') as cmd:
+            for chave in ('1','2'):
+                self.assertIn('CONSULTA',t.gerenciar(chave))
+                self.assertNotIn(chave,t.GRUPOS['8'][1])
+            self.assertIn('EXISTENTES',t.gerenciar('9'))
+            cmd.assert_not_called()
+
     def test_acao(self):
-        with patch.object(t,'administrador'), patch.object(t,'conferir_servico'), \
+        with patch.object(t,'administrador'), patch.object(t,'conferir_servico'), patch.object(t,'verificar_escuta',return_value='ATIVO'), \
              patch.object(t,'unidade',return_value=dict(LoadState='loaded',ActiveState='active')), \
              patch.object(t,'ler',side_effect=['1','n','1','s']), patch.object(t,'comando') as cmd:
             self.assertEqual(t.gerenciar('30'),t.CANCELADO)
