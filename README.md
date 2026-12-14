@@ -1,8 +1,8 @@
 # **TURBOSCRIPT • GERENCIADOR DE VPS**
 
-**PORTUGUÊS DO BRASIL • UBUNTU 22.04 • 1.0.0-RC3**
+**PORTUGUÊS DO BRASIL • UBUNTU 22.04 • 1.0.0-RC4**
 
-**ESTA VERSÃO INSTALA O GESTOR LOCAL E ADMINISTRA CONTAS REAIS DO LINUX.** A opção **09** permite instalar BHTTP, SSH_XHTTP, HCR, BadVPN e BTUN local com os pré-requisitos descritos abaixo. Mantenha acesso ao console de recuperação. [Veja os testes no Ubuntu 22.04](https://github.com/PhoenixxZ2023/turboscript/actions/runs/49177696263).
+**ESTA VERSÃO INSTALA O GESTOR LOCAL E ADMINISTRA CONTAS REAIS DO LINUX.** A opção **09** permite instalar Proxy Python, WebSocket, BHTTP, SSH_XHTTP, HCR, BadVPN e BTUN local com os pré-requisitos descritos abaixo. Mantenha acesso ao console de recuperação. [Veja os testes no Ubuntu 22.04](https://github.com/PhoenixxZ2023/turboscript/actions/runs/49235712337).
 
 ## **INSTALAÇÃO COM WGET OU CURL**
 
@@ -15,8 +15,8 @@ Entre como administrador em uma VPS Ubuntu 22.04 com Python 3, `sha256sum`, cert
   set -e
   arquivo=$(mktemp)
   trap 'rm -f -- "$arquivo"' EXIT
-  wget -qO "$arquivo" https://raw.githubusercontent.com/PhoenixxZ2023/turboscript/069370840d2d84acb2f954fbff56600dbe8783b7/turboscript.py
-  printf '%s  %s\n' '4f792fc3188e06cab3e4896dfb2f965e494dbd3f4726b46630ecf464c845bb4f' "$arquivo" | sha256sum -c -
+  wget -qO "$arquivo" https://raw.githubusercontent.com/PhoenixxZ2023/turboscript/6515c28d00b6d3bda10b6943db26f66ae15abd16/turboscript.py
+  printf '%s  %s\n' 'e1f49c76ec9cd3a7e1bca86f44a7fd40efe4708b6ba5d76efb7d4cb2fd31a29f' "$arquivo" | sha256sum -c -
   /usr/bin/python3 -I -B "$arquivo" --instalar
 )
 ```
@@ -28,8 +28,8 @@ Entre como administrador em uma VPS Ubuntu 22.04 com Python 3, `sha256sum`, cert
   set -e
   arquivo=$(mktemp)
   trap 'rm -f -- "$arquivo"' EXIT
-  curl -fsSL -o "$arquivo" https://raw.githubusercontent.com/PhoenixxZ2023/turboscript/069370840d2d84acb2f954fbff56600dbe8783b7/turboscript.py
-  printf '%s  %s\n' '4f792fc3188e06cab3e4896dfb2f965e494dbd3f4726b46630ecf464c845bb4f' "$arquivo" | sha256sum -c -
+  curl -fsSL -o "$arquivo" https://raw.githubusercontent.com/PhoenixxZ2023/turboscript/6515c28d00b6d3bda10b6943db26f66ae15abd16/turboscript.py
+  printf '%s  %s\n' 'e1f49c76ec9cd3a7e1bca86f44a7fd40efe4708b6ba5d76efb7d4cb2fd31a29f' "$arquivo" | sha256sum -c -
   /usr/bin/python3 -I -B "$arquivo" --instalar
 )
 ```
@@ -67,16 +67,23 @@ turboscript --diagnostico
 
 | **OPÇÃO** | **SERVIÇO** | **ARQUITETURAS** |
 |---|---|---|
+| **07** | Proxy Python local | AMD64 e ARM64 |
 | **13** | BHTTP local | AMD64 e ARM64 |
 | **14** | SSH_XHTTP com TLS local | AMD64 e ARM64 |
+| **15** | SlowDNS já instalado como `slowdns.service` | Conforme a instalação |
+| **17** | WebSocket local com Websockify | AMD64 e ARM64 |
 | **30** | HCR local | AMD64 |
 | **31** | BTUN já instalado | AMD64 e ARM64 |
 | **32** | BadVPN UDPGW local | AMD64 e ARM64 |
 | **33** | BTUN local com TUN e PAM preparados | AMD64 e ARM64 |
 
-**INSTALAÇÃO DOS MÓDULOS LOCAIS** • Escolha uma porta livre de 1024 a 65535. Para BHTTP, SSH_XHTTP e HCR, informe também a porta SSH local. Confirme com **S**. O gestor baixa o arquivo da release, verifica o SHA-256 e cria a unidade sem iniciar. As unidades próprias escutam em **127.0.0.1**. Clientes externos não podem acessá-las diretamente.
+**INSTALAÇÃO DOS MÓDULOS LOCAIS** • Escolha uma porta livre de 1024 a 65535. Para Proxy Python, WebSocket, BHTTP, SSH_XHTTP e HCR, informe também a porta SSH local. Confirme com **S**. O gestor confere o SHA-256 e cria a unidade sem iniciar. Os programas Python das opções 07 e 17 vêm no instalador. Os binários independentes vêm do GitHub Releases. As unidades próprias escutam em **127.0.0.1**. Clientes externos não podem acessá-las diretamente.
 
-**CONTROLE** • Volte ao módulo para iniciar (**01**), parar (**02**), reiniciar (**03**), alterar portas (**04**), remover (**05**) ou verificar a porta e o processo (**06**). Pare o serviço antes de trocar portas. Para remover, pare o serviço e desative o início automático no menu **08**. A remoção do módulo não altera contas.
+**PROXY PYTHON E WEBSOCKET** • A opção 07 encaminha TCP para a porta SSH local escolhida. A 17 usa WebSocket binário para o mesmo tipo de destino e oferece instalar `websockify` pelo APT se necessário. A remoção da unidade preserva o pacote do sistema. Não é preciso instalar o cliente de testes.
+
+**SLOWDNS** • A opção 15 consulta e controla a unidade existente `slowdns.service`. Não instala o servidor, não gera chaves e não altera DNS. Se a unidade estiver ausente, a opção informa a indisponibilidade.
+
+**CONTROLE DOS MÓDULOS PRÓPRIOS** • Volte ao módulo para iniciar (**01**), parar (**02**), reiniciar (**03**), alterar portas (**04**), remover (**05**) ou verificar a porta e o processo (**06**). Pare o serviço antes de trocar portas. Para remover, pare o serviço e desative o início automático no menu **08**. A remoção do módulo não altera contas.
 
 **SSH_XHTTP** • A instalação cria um certificado autoassinado local válido por 365 dias. A chave fica em `/usr/local/lib/turboscript/xhttp.key` com permissão 0600. A remoção preserva a chave e o certificado. A renovação é manual.
 
@@ -100,7 +107,7 @@ Repita a instalação usando o comando correspondente à nova versão. Quando o 
 
 ## **LIMITES DESTA ENTREGA**
 
-- **Os testes abrangem o gestor, as contas do Linux, a instalação em contêiner e operações simuladas de serviços.** Não validam uma conexão SSH externa, tráfego de clientes nem o funcionamento completo do systemd numa VPS.
+- **Os testes usam contêineres Ubuntu 22.04 em AMD64 e ARM64.** Incluem criação de contas no contêiner, instalação, operações simuladas do systemd e ida e volta de dados por TCP e WebSocket em loopback. Não validam uma conexão SSH externa, tráfego de clientes nem o funcionamento completo do systemd numa VPS.
 - A instalação pelo APT pode ativar serviços e abrir portas. Revise a configuração e os certificados antes do uso. Os módulos locais não modificam o firewall ou o roteamento. Pacotes de terceiros podem alterar serviços e regras da VPS.
 - Os [32 binários legados](https://github.com/PhoenixxZ2023/turboscript/releases/tag/binarios-v1) podem ser conferidos em `binarios-v1` no diretório atual com a opção **10 → 03**. A existência de um arquivo no catálogo não significa que ele esteja disponível no menu. O SHA-256 confirma integridade, sem certificar a segurança do código.
 - **Não execute os arquivos administrativos antigos das pastas PandaScript e SCRIPTS.** Há credenciais expostas em versões legadas, que precisam ser revogadas. Os comandos acima usam somente o novo gestor. O [painel de demonstração anterior](docs/TESTE.md) continua separado.
