@@ -1,12 +1,16 @@
 name: Validar gestor no Ubuntu 22.04
 on:
   push:
-    branches: [entrega/gestor, entrega/protocolos, entrega/servicos]
+    branches: [entrega/gestor, entrega/protocolos, entrega/servicos, entrega/rc4]
 permissions:
   contents: read
 jobs:
   integracao:
-    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-22.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -28,9 +32,12 @@ jobs:
           from pathlib import Path
           import turboscript as t
           with tempfile.TemporaryDirectory() as tmp:
-              for chave in ('13','14','30','32','33'):
+              for chave in ('7','13','14','17','30','32','33'):
+                  if chave=='30' and t.os.uname().machine=='aarch64':
+                      continue
                   assert t.unidade(chave)['LoadState']=='not-found'
-                  t.baixar(chave)
+                  if chave not in t.LOCAIS:
+                      t.baixar(chave)
                   _,arquivo,servico=t.MODULOS[chave]
                   unit=Path(tmp)/servico
                   unit.write_bytes(t.modelo(chave,8443,22).replace(str(t.PASTA/arquivo).encode(),b'/usr/bin/true'))
@@ -40,10 +47,12 @@ jobs:
         run: |
           docker build -t gestor-ubuntu - <<'EOF'
           FROM ubuntu:22.04
-          RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3 passwd openssl iproute2 && mkdir -p /work/gestor && touch /work/ambiente-descartavel
+          RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3 passwd openssl iproute2 websockify python3-websocket && mkdir -p /work/gestor && touch /work/ambiente-descartavel
           EOF
       - name: Testar sem rede e sem acesso de escrita no projeto
         run: |
+          docker run --rm --network none gestor-ubuntu uname -m
+          docker run --rm --network none gestor-ubuntu test -x /usr/bin/websockify
           docker run --rm --network none --security-opt=no-new-privileges \
             -v "$PWD/turboscript.py:/work/turboscript.py:ro" \
             -v "$PWD/gestor/teste.py:/work/gestor/teste.py:ro" \

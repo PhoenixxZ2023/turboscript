@@ -1,5 +1,7 @@
 # Serviços próprios ficam restritos ao loopback. Unidades externas nunca são substituídas.
 MODULOS = {
+    '7': ('PROXY PYTHON LOCAL', 'ponte.py', 'turboscript-python.service'),
+    '17': ('WEBSOCKET LOCAL', 'websocket.py', 'turboscript-websocket.service'),
     '13': ('BHTTP', 'bilola-server', 'turboscript-bhttp.service'),
     '14': ('SSH_XHTTP • TLS', 'bilola-xhttp-server', 'turboscript-xhttp.service'),
     '30': ('HCR', 'hcr-server', 'turboscript-hcr.service'),
@@ -14,6 +16,8 @@ LIMITE = 8 * 1024 * 1024
 
 
 def artefato(chave):
+    if chave in LOCAIS:
+        return MODULOS[chave][1], hashlib.sha256(LOCAIS[chave]).hexdigest()
     arch = {'x86_64':'amd64', 'aarch64':'arm64'}.get(os.uname().machine)
     nome = MODULOS[chave][1] + '-' + (arch or '?')
     digest = catalogo(MANIFESTO).get(nome)
@@ -30,6 +34,10 @@ def validar_binario(chave, dados):
 
 
 def baixar(chave):
+    if chave in LOCAIS:
+        if chave == '17':
+            garantir_websocket()
+        return LOCAIS[chave]
     import urllib.request
     from http.client import HTTPException
     from urllib.parse import urlsplit
@@ -51,6 +59,17 @@ def baixar(chave):
         raise Falha('FALHA AO BAIXAR A PUBLICAÇÃO binarios-v1.') from erro
     mostrar(validar_binario(chave, dados))
     return dados
+
+
+def garantir_websocket():
+    programa = Path('/usr/bin/websockify')
+    if not programa.exists():
+        verificar_ubuntu()
+        if not confirmar('INSTALAR WEBSOCKIFY PELO APT?'):
+            raise Falha(CANCELADO)
+        comando('/usr/bin/apt-get','update',interativo=True)
+        comando('/usr/bin/apt-get','--no-remove','--no-upgrade','install','websockify',interativo=True)
+    seguro(programa)
 
 
 def porta(valor):
@@ -80,10 +99,13 @@ def modelo(chave, escuta, destino=None):
         args = f'--listen 127.0.0.1:{local} --target 127.0.0.1:{ssh}'
         if chave == '30':
             args += ' --transport plain --max-download-frame 16384 --download-poll-timeout 6s'
+        if chave in LOCAIS:
+            args = f'127.0.0.1:{local} 127.0.0.1:{ssh}'
     tls = ''
     if chave == '14':
         tls = f'LoadCredential=cert:{PASTA}/xhttp.crt\nLoadCredential=key:{PASTA}/xhttp.key\n'
         args += ' --tls-cert ${CREDENTIALS_DIRECTORY}/cert --tls-key ${CREDENTIALS_DIRECTORY}/key'
+    limites = 'MemoryMax=256M\nTasksMax=128\nLimitNOFILE=1024\n' if chave in LOCAIS else ''
     return f"""[Unit]
 Description=TurboScript {nome}
 After=network.target
@@ -101,7 +123,7 @@ ProtectKernelModules=yes
 ProtectControlGroups=yes
 CapabilityBoundingSet=
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
-{tls}ExecStart={PASTA/arquivo} {args}
+{limites}{tls}ExecStart={PASTA/arquivo} {args}
 
 [Install]
 WantedBy=multi-user.target
