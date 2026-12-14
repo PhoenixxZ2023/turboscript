@@ -207,7 +207,6 @@ class Pontes(unittest.TestCase):
             self.assertIn(chave,t.GRUPOS['9'][1])
 
     def exercitar(self, chave):
-        import asyncio
         import socket
         import socketserver
         import threading
@@ -250,15 +249,18 @@ class Pontes(unittest.TestCase):
                             cliente.shutdown(socket.SHUT_WR)
                             self.assertEqual(cliente.makefile('rb').read(),mensagem)
                     else:
-                        import websockets
-                        async def transmitir():
-                            async with websockets.connect(f'ws://{host}:{local}/',compression=None) as ws:
-                                await ws.send(mensagem)
-                                resposta=b''
-                                while len(resposta)<len(mensagem):
-                                    resposta+=await ws.recv()
-                                self.assertEqual(resposta,mensagem)
-                        asyncio.run(asyncio.wait_for(transmitir(),8))
+                        from websocket import create_connection
+                        ws=create_connection(f'ws://{host}:{local}/',timeout=5)
+                        try:
+                            ws.send_binary(mensagem)
+                            resposta=b''
+                            while len(resposta)<len(mensagem):
+                                parte=ws.recv()
+                                self.assertTrue(parte)
+                                resposta+=parte
+                            self.assertEqual(resposta,mensagem)
+                        finally:
+                            ws.close()
                 finally:
                     if proc.poll() is None:
                         proc.terminate()

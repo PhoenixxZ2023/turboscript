@@ -47,7 +47,7 @@ jobs:
         run: |
           docker build -t gestor-ubuntu - <<'EOF'
           FROM ubuntu:22.04
-          RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3 passwd openssl iproute2 websockify python3-websockets && mkdir -p /work/gestor && touch /work/ambiente-descartavel
+          RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3 passwd openssl iproute2 websockify python3-websocket && mkdir -p /work/gestor && touch /work/ambiente-descartavel
           EOF
       - name: Testar sem rede e sem acesso de escrita no projeto
         run: |
