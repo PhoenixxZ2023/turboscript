@@ -61,6 +61,78 @@ class Protocolos(unittest.TestCase):
                 self.assertIn(k, t.GRUPOS['9'][1])
                 self.assertRaises(t.Falha, t.validar_binario, k, b'alterado')
 
+    def test_apt_config(self):
+        self.assertEqual(set(t.CONFIG_APT),{k for k,v in t.SERVICOS.items() if v[2]})
+        with t.tempfile.TemporaryDirectory() as tmp,patch.object(t,'administrador'), \
+             patch.object(t,'comando',return_value='install ok installed 1.2.3'), \
+             patch.object(t,'verificar_ubuntu'),patch.object(t,'confirmar',return_value=False):
+            arq=Path(tmp)/'config.json'
+            arq.write_text('{"password":"sigilo"}')
+            from types import SimpleNamespace
+            info=SimpleNamespace(st_uid=0,st_mode=0o100600,st_size=arq.stat().st_size)
+            with patch.dict(t.CONFIG_APT,{'10':(str(arq),)}),patch.object(Path,'stat',return_value=info):
+                resultado=t.revisar_pacote('10')
+                self.assertIn('JSON VÁLIDO',resultado)
+                self.assertNotIn('sigilo',resultado)
+                arq.write_text('{')
+                self.assertRaises(t.Falha,t.revisar_pacote,'10')
+            self.assertEqual(t.reconfigurar_pacote('29'),t.CANCELADO)
+            self.assertRaises(t.Falha,t.reconfigurar_pacote,'1')
+
+    def test_apt_reconfigurar(self):
+        with patch.object(t,'administrador'),patch.object(t,'verificar_ubuntu'), \
+             patch.object(t,'confirmar',return_value=True),patch.object(t,'comando') as cmd, \
+             patch.object(t,'unidade',return_value={'LoadState':'loaded','ActiveState':'failed'}):
+            self.assertRaises(t.Falha,t.reconfigurar_pacote,'29')
+            cmd.assert_called_once_with('/usr/sbin/dpkg-reconfigure','-f','readline','nginx',interativo=True)
+
+    def test_slowdns(self):
+        modelo=t.modelo('34',5300,22,'NS.Example.Test.')
+        self.assertEqual(t.dominio_unidade(modelo),'ns.example.test')
+        self.assertIn(b'-udp 127.0.0.1:5300',modelo)
+        self.assertIn(b'${CREDENTIALS_DIRECTORY}/key',modelo)
+        self.assertNotIn(b'0.0.0.0',modelo)
+        for zona in ('x','n..test','-x.test','x.test\nUser=root','192.0.2.1','a'*64+'.test'):
+            self.assertRaises(t.Falha,t.modelo,'34',5300,22,zona)
+        with patch.object(t,'escutando',return_value=True) as escuta:
+            self.assertTrue(t.escuta_modulo('34','9',5300))
+            escuta.assert_called_once_with('9',5300,udp=True)
+
+    def test_chaves_dns(self):
+        with t.tempfile.TemporaryDirectory() as tmp,patch.object(t,'PASTA',Path(tmp)),patch.object(t,'seguro'):
+            chave=t.chave_dns(True)
+            self.assertEqual(len(chave),64)
+            self.assertEqual(chave,t.chave_dns(True))
+            arq=Path(tmp)/'slowdns.key'
+            self.assertNotEqual(chave,arq.read_text().strip())
+            self.assertEqual(arq.stat().st_mode & 0o777,0o600)
+            # Vetor X25519 do RFC 7748.
+            arq.write_text('77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a')
+            self.assertEqual(t.chave_dns(),'8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a')
+            arq.chmod(0o644)
+            self.assertRaises(t.Falha,t.chave_dns)
+
+    def test_rotas(self):
+        t.verificar_rotas([{'dst':'default'},{'dst':'192.168.0.0/16'}])
+        for rede in ('10.0.0.0/8','10.77.0.0/16','10.77.1.0/24','10.77.0.1'):
+            self.assertRaises(t.Falha,t.verificar_rotas,[{'dst':rede}])
+
+    def test_tun_cancelar(self):
+        with patch.object(t,'administrador'), patch.object(t,'base_btun'), patch.object(t.Path,'exists',return_value=False), \
+             patch.object(t.pwd,'getpwnam',side_effect=KeyError), patch.object(t,'comando',return_value='[]') as cmd, \
+             patch.object(t,'ler',return_value=''):
+            self.assertEqual(t.preparar_tun(),t.CANCELADO)
+            cmd.assert_called_once_with('/usr/sbin/ip','-j','-4','route','show','table','all')
+
+    def test_tun_reverter(self):
+        from types import SimpleNamespace
+        conta=SimpleNamespace(pw_uid=100,pw_gid=100,pw_shell='/usr/sbin/nologin')
+        with patch.object(t,'administrador'), patch.object(t,'base_btun'), patch.object(t.Path,'exists',return_value=False), \
+             patch.object(t.pwd,'getpwnam',return_value=conta), patch.object(t.Path,'read_text',return_value='100'), \
+             patch.object(t,'comando',side_effect=['[]','',t.Falha('erro'),'']) as cmd, patch.object(t,'ler',return_value='s'):
+            self.assertRaises(t.Falha,t.preparar_tun)
+            cmd.assert_called_with('/usr/sbin/ip','tuntap','del','dev','tsbtun0','mode','tun')
+
     def test_modelos(self):
         for k in ['13','14','30','32','33']:
             config = t.modelo(k, 8080, 22)

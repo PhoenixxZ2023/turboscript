@@ -1,8 +1,8 @@
 # **TURBOSCRIPT • GERENCIADOR DE VPS**
 
-**PORTUGUÊS DO BRASIL • UBUNTU 22.04 • 1.0.0-RC4**
+**PORTUGUÊS DO BRASIL • UBUNTU 22.04 • 1.0.0-RC5**
 
-**ESTA VERSÃO INSTALA O GESTOR LOCAL E ADMINISTRA CONTAS REAIS DO LINUX.** A opção **09** permite instalar Proxy Python, WebSocket, BHTTP, SSH_XHTTP, HCR, BadVPN e BTUN local com os pré-requisitos descritos abaixo. Mantenha acesso ao console de recuperação. [Veja os testes no Ubuntu 22.04](https://github.com/PhoenixxZ2023/turboscript/actions/runs/49235712337).
+**ESTA VERSÃO INSTALA O GESTOR LOCAL E ADMINISTRA CONTAS REAIS DO LINUX.** A opção **09** permite instalar Proxy Python, WebSocket, BHTTP, SSH_XHTTP, HCR, SlowDNS, BadVPN e BTUN local com os pré-requisitos descritos abaixo. Mantenha acesso ao console de recuperação. [Veja os testes no Ubuntu 22.04](https://github.com/PhoenixxZ2023/turboscript/actions/runs/49243012395).
 
 ## **INSTALAÇÃO COM WGET OU CURL**
 
@@ -15,8 +15,8 @@ Entre como administrador em uma VPS Ubuntu 22.04 com Python 3, `sha256sum`, cert
   set -e
   arquivo=$(mktemp)
   trap 'rm -f -- "$arquivo"' EXIT
-  wget -qO "$arquivo" https://raw.githubusercontent.com/PhoenixxZ2023/turboscript/6515c28d00b6d3bda10b6943db26f66ae15abd16/turboscript.py
-  printf '%s  %s\n' 'e1f49c76ec9cd3a7e1bca86f44a7fd40efe4708b6ba5d76efb7d4cb2fd31a29f' "$arquivo" | sha256sum -c -
+  wget -qO "$arquivo" https://raw.githubusercontent.com/PhoenixxZ2023/turboscript/a6f431bbffb266bf0a312f5cc4eba8f587a2be3a/turboscript.py
+  printf '%s  %s\n' 'ece7ea6829618fcf5cf25aae061f5a786ca8d2cd6a6303d3f20ac2d5e9106282' "$arquivo" | sha256sum -c -
   /usr/bin/python3 -I -B "$arquivo" --instalar
 )
 ```
@@ -28,8 +28,8 @@ Entre como administrador em uma VPS Ubuntu 22.04 com Python 3, `sha256sum`, cert
   set -e
   arquivo=$(mktemp)
   trap 'rm -f -- "$arquivo"' EXIT
-  curl -fsSL -o "$arquivo" https://raw.githubusercontent.com/PhoenixxZ2023/turboscript/6515c28d00b6d3bda10b6943db26f66ae15abd16/turboscript.py
-  printf '%s  %s\n' 'e1f49c76ec9cd3a7e1bca86f44a7fd40efe4708b6ba5d76efb7d4cb2fd31a29f' "$arquivo" | sha256sum -c -
+  curl -fsSL -o "$arquivo" https://raw.githubusercontent.com/PhoenixxZ2023/turboscript/a6f431bbffb266bf0a312f5cc4eba8f587a2be3a/turboscript.py
+  printf '%s  %s\n' 'ece7ea6829618fcf5cf25aae061f5a786ca8d2cd6a6303d3f20ac2d5e9106282' "$arquivo" | sha256sum -c -
   /usr/bin/python3 -I -B "$arquivo" --instalar
 )
 ```
@@ -76,20 +76,26 @@ turboscript --diagnostico
 | **31** | BTUN já instalado | AMD64 e ARM64 |
 | **32** | BadVPN UDPGW local | AMD64 e ARM64 |
 | **33** | BTUN local com TUN e PAM preparados | AMD64 e ARM64 |
+| **34** | SlowDNS local | AMD64 e ARM64 |
+| **35** | Preparar a interface TUN do BTUN | AMD64 e ARM64 |
 
-**INSTALAÇÃO DOS MÓDULOS LOCAIS** • Escolha uma porta livre de 1024 a 65535. Para Proxy Python, WebSocket, BHTTP, SSH_XHTTP e HCR, informe também a porta SSH local. Confirme com **S**. O gestor confere o SHA-256 e cria a unidade sem iniciar. Os programas Python das opções 07 e 17 vêm no instalador. Os binários independentes vêm do GitHub Releases. As unidades próprias escutam em **127.0.0.1**. Clientes externos não podem acessá-las diretamente.
+**INSTALAÇÃO DOS MÓDULOS LOCAIS** • Escolha uma porta livre de 1024 a 65535. Para Proxy Python, WebSocket, BHTTP, SSH_XHTTP, SlowDNS e HCR, informe também a porta SSH local. Confirme com **S**. O gestor confere o SHA-256 e cria a unidade sem iniciar. Os programas Python das opções 07 e 17 vêm no instalador. Os binários independentes vêm do GitHub Releases. As unidades próprias escutam em **127.0.0.1**. Clientes externos não podem acessá-las diretamente.
 
 **PROXY PYTHON E WEBSOCKET** • A opção 07 encaminha TCP para a porta SSH local escolhida. A 17 usa WebSocket binário para o mesmo tipo de destino e oferece instalar `websockify` pelo APT se necessário. A remoção da unidade preserva o pacote do sistema. Não é preciso instalar o cliente de testes.
 
-**SLOWDNS** • A opção 15 consulta e controla a unidade existente `slowdns.service`. Não instala o servidor, não gera chaves e não altera DNS. Se a unidade estiver ausente, a opção informa a indisponibilidade.
+**SLOWDNS** • A opção **15** controla apenas uma unidade `slowdns.service` existente. A opção **34** instala `turboscript-slowdns.service` em UDP local. Informe o domínio do serviço e as portas. O gestor cria a chave X25519 na VPS e preserva a chave existente. O submenu **04** permite alterar o domínio e as portas. A opção **07** exibe somente a chave pública. A chave privada em `/usr/local/lib/turboscript/slowdns.key` permanece na VPS após remover o módulo. O gestor não modifica a zona DNS nem abre portas externas.
 
 **CONTROLE DOS MÓDULOS PRÓPRIOS** • Volte ao módulo para iniciar (**01**), parar (**02**), reiniciar (**03**), alterar portas (**04**), remover (**05**) ou verificar a porta e o processo (**06**). Pare o serviço antes de trocar portas. Para remover, pare o serviço e desative o início automático no menu **08**. A remoção do módulo não altera contas.
 
 **SSH_XHTTP** • A instalação cria um certificado autoassinado local válido por 365 dias. A chave fica em `/usr/local/lib/turboscript/xhttp.key` com permissão 0600. A remoção preserva a chave e o certificado. A renovação é manual.
 
-**BTUN LOCAL (33)** • Exige dispositivo TUN, conta de serviço sem privilégios `ts-btun`, perfil PAM dedicado `/etc/pam.d/turboscript-btun` compatível com essa conta e interface TUN persistente `tsbtun0`, ativa, pertencente à conta e com endereço 10.77.0.1/16. A opção verifica esses pré-requisitos antes da instalação. A rede e o PAM não são provisionados pelo gestor. A escuta TCP e UDP não comprova login ou tráfego de clientes.
+**PREPARAR TUN (35)** • Requer `/dev/net/tun` e perfil PAM dedicado configurado pelo administrador. Com confirmação, o gestor cria a conta de sistema sem shell se necessário e prepara a interface até a próxima reinicialização. Se a rede conflitar com uma rota IPv4, o gestor interrompe a operação. Uma interface existente é preservada. Em caso de falha, o gestor tenta remover a interface recém-criada e mantém a conta. A preparação não instala autenticação, NAT ou encaminhamento de tráfego. Após reiniciar, repita a opção **35** e inicie o serviço em **33**. Só habilite o início automático se outro mecanismo recriar a interface no boot.
 
-**PACOTES E SERVIÇOS EXISTENTES** • As opções 01 e 02 apenas consultam OpenSSH e Dropbear. A 09 controla uma unidade Xray existente. OpenVPN, Stunnel, Squid, V2Ray, Shadowsocks, SSLH, Dante, Fail2ban e Nginx dependem dos pacotes e das unidades disponíveis no Ubuntu. A instalação pelo APT não configura contas ou perfis de clientes.
+**BTUN LOCAL (33)** • Exige dispositivo TUN, conta de serviço sem privilégios `ts-btun`, perfil PAM dedicado `/etc/pam.d/turboscript-btun` compatível com essa conta e interface TUN persistente `tsbtun0`, ativa, pertencente à conta e com endereço 10.77.0.1/16. A opção verifica esses pré-requisitos antes da instalação. A escuta TCP e UDP não comprova login ou tráfego de clientes.
+
+**PACOTES E SERVIÇOS EXISTENTES** • As opções 01 e 02 apenas consultam OpenSSH e Dropbear. A 09 controla uma unidade Xray existente. OpenVPN, Stunnel, Squid, V2Ray, Shadowsocks, SSLH, Dante, Fail2ban e Nginx dependem dos pacotes e das unidades disponíveis no Ubuntu. A opção **04** dos pacotes instalados consulta arquivos padrão, permissões e versão sem exibir o conteúdo dos arquivos. Nginx, Squid, Dante e Fail2ban usam os validadores dos pacotes. V2Ray e Shadowsocks recebem uma verificação de formato JSON estrito. Os demais recebem verificação de presença e permissões.
+
+A opção **05** chama `dpkg-reconfigure` para o pacote escolhido. O assistente varia por pacote e pode não fazer perguntas. A operação pode reiniciar serviços, interromper conexões ou alterar arquivos e não é revertida pela restauração do painel. A instalação pelo APT não cria perfis de clientes.
 
 **BTUN** exige a unidade original compatível `btun-protocol.service`, o binário publicado, o dispositivo TUN, a configuração em `/etc/btun/server.env` e o perfil PAM em `/etc/pam.d/btun`. A opção 31 verifica esses pré-requisitos e o arquivo da unidade antes de permitir o controle. A configuração de rede, o roteamento e a autenticação continuam sob responsabilidade do administrador. A opção 31 não instala BTUN numa VPS nova.
 
@@ -107,7 +113,7 @@ Repita a instalação usando o comando correspondente à nova versão. Quando o 
 
 ## **LIMITES DESTA ENTREGA**
 
-- **Os testes usam contêineres Ubuntu 22.04 em AMD64 e ARM64.** Incluem criação de contas no contêiner, instalação, operações simuladas do systemd e ida e volta de dados por TCP e WebSocket em loopback. Não validam uma conexão SSH externa, tráfego de clientes nem o funcionamento completo do systemd numa VPS.
+- **Os testes usam contêineres Ubuntu 22.04 em AMD64 e ARM64.** Incluem criação de contas no contêiner, instalação, operações simuladas do systemd e ida e volta de dados por TCP e WebSocket em loopback. Os binários publicados são verificados por SHA-256 e testados em contêineres sem rede externa e sem privilégios. A validação de BHTTP, SSH_XHTTP, SlowDNS, BadVPN e HCR confirma que o processo abre a porta local. HCR só está disponível para AMD64. No BTUN, o teste carrega a interface de linha de comando. Faltam autenticação PAM real, tráfego via TUN e validação de ponta a ponta na VPS e no Android.
 - A instalação pelo APT pode ativar serviços e abrir portas. Revise a configuração e os certificados antes do uso. Os módulos locais não modificam o firewall ou o roteamento. Pacotes de terceiros podem alterar serviços e regras da VPS.
 - Os [32 binários legados](https://github.com/PhoenixxZ2023/turboscript/releases/tag/binarios-v1) podem ser conferidos em `binarios-v1` no diretório atual com a opção **10 → 03**. A existência de um arquivo no catálogo não significa que ele esteja disponível no menu. O SHA-256 confirma integridade, sem certificar a segurança do código.
 - **Não execute os arquivos administrativos antigos das pastas PandaScript e SCRIPTS.** Há credenciais expostas em versões legadas, que precisam ser revogadas. Os comandos acima usam somente o novo gestor. O [painel de demonstração anterior](docs/TESTE.md) continua separado.

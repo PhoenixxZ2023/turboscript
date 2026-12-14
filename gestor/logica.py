@@ -1,4 +1,4 @@
-VERSAO = '1.0.0-rc4'
+VERSAO = '1.0.0-rc5'
 BIN = Path('/usr/local/bin')
 ALVO = BIN/'turboscript'
 ATALHO = BIN/'menu'
@@ -260,7 +260,83 @@ def verificar_ubuntu():
         raise Falha('INSTALAÇÃO DE PACOTES LIMITADA AO UBUNTU 22.04.')
 
 
+# Somente caminhos e programas fixos. A consulta não imprime conteúdo dos arquivos.
+CONFIG_APT = {
+    '3': ('/etc/openvpn/server/*.conf', '/etc/openvpn/*.conf'),
+    '4': ('/etc/stunnel/*.conf',),
+    '6': ('/etc/squid/squid.conf',),
+    '8': ('/etc/v2ray/config.json',),
+    '10': ('/etc/shadowsocks-libev/config.json',),
+    '16': ('/etc/default/sslh','/etc/sslh.cfg'),
+    '18': ('/etc/danted.conf',),
+    '24': ('/etc/fail2ban/jail.conf','/etc/fail2ban/jail.local','/etc/fail2ban/jail.d/*.conf'),
+    '29': ('/etc/nginx/nginx.conf','/etc/nginx/sites-enabled/*'),
+}
+VALIDADORES = {
+    '6': ('/usr/sbin/squid','-k','parse'),
+    '18': ('/usr/sbin/danted','-V'),
+    '24': ('/usr/bin/fail2ban-client','-t'),
+    '29': ('/usr/sbin/nginx','-t'),
+}
+
+
+def revisar_pacote(chave):
+    import glob
+    import json
+    administrador()
+    _, _, pacote = SERVICOS[chave]
+    padroes = CONFIG_APT[chave]
+    instalacao = comando('/usr/bin/dpkg-query','-W','-f=${Status} ${Version}',pacote)
+    if not instalacao.startswith('install ok installed '):
+        raise Falha('PACOTE NÃO CONFIGURADO.')
+    saida = [pacote+' • '+instalacao.split()[-1]]
+    arquivos = [Path(arq) for padrao in padroes for arq in sorted(glob.glob(padrao)) if Path(arq).is_file()]
+    if not arquivos:
+        return '\n'.join(saida+['SEM CONFIGURAÇÃO NOS CAMINHOS PADRÃO', *padroes])
+    for arquivo in arquivos:
+        info = arquivo.stat()
+        if info.st_uid or info.st_mode & 0o022:
+            raise Falha('ARQUIVO SEM PROTEÇÃO DE ESCRITA. CONFIRA AS PERMISSÕES.')
+        if not info.st_size:
+            raise Falha('CONFIGURAÇÃO VAZIA.')
+        saida.append(''.join(x for x in str(arquivo) if x.isprintable()))
+    if chave in VALIDADORES:
+        try:
+            comando(*VALIDADORES[chave])
+        except Falha as erro:
+            raise Falha('O VALIDADOR DO PACOTE NÃO CONFIRMOU A SINTAXE.') from erro
+        saida.append('VALIDADOR DO PACOTE • OK')
+    elif chave in ('8','10'):
+        try:
+            if not isinstance(json.loads(arquivos[0].read_bytes()),dict):
+                raise ValueError()
+        except ValueError:
+            raise Falha('ARQUIVO FORA DO FORMATO JSON ESTRITO.') from None
+        saida.append('JSON VÁLIDO • SEM VALIDAÇÃO DO PROTOCOLO')
+    else:
+        saida.append('PRESENÇA E PERMISSÕES CONFERIDAS • SINTAXE NÃO VERIFICADA')
+    return '\n'.join(saida)
+
+
+def reconfigurar_pacote(chave):
+    administrador()
+    verificar_ubuntu()
+    if chave not in CONFIG_APT:
+        raise Falha('PACOTE NÃO GERENCIADO.')
+    nome, servico, pacote = SERVICOS[chave]
+    mostrar('O ASSISTENTE DO UBUNTU PODE ALTERAR ARQUIVOS, REINICIAR SERVIÇOS OU INTERROMPER CONEXÕES.',33)
+    if not confirmar('EXECUTAR A RECONFIGURAÇÃO DO PACOTE '+nome+'?'):
+        return CANCELADO
+    comando('/usr/sbin/dpkg-reconfigure','-f','readline',pacote,interativo=True)
+    estado=unidade(chave)
+    if estado.get('LoadState')!='loaded' or estado.get('ActiveState')=='failed':
+        raise Falha('RECONFIGURAÇÃO ENCERRADA. VERIFIQUE A UNIDADE '+servico)
+    return revisar_pacote(chave)
+
+
 def gerenciar(chave, inicio=False):
+    if chave=='35' and not inicio:
+        return preparar_tun()
     nome, servico, pacote = SERVICOS[chave]
     abrir(nome)
     dados = unidade(chave)
@@ -293,15 +369,20 @@ def gerenciar(chave, inicio=False):
         comando('/usr/bin/apt-get', '--no-upgrade', '--no-remove', 'install', pacote, interativo=True)
         if unidade(chave).get('LoadState') != 'loaded':
             raise Falha('CONFIRA O PACOTE E A UNIDADE DO SERVIÇO.')
-        return 'PACOTE INSTALADO. REVISE A CONFIGURAÇÃO ANTES DE USAR.'
+        return 'PACOTE INSTALADO. VOLTE AO SERVIÇO E USE 04 PARA CONFERIR A CONFIGURAÇÃO.'
     if dados.get('LoadState') != 'loaded':
         return 'UNIDADE INDISPONÍVEL.'
     acoes = {'1':('enable','ATIVAR NO INÍCIO'), '2':('disable','DESATIVAR NO INÍCIO')} if inicio else {
              '1':('start','INICIAR'), '2':('stop','PARAR'), '3':('restart','REINICIAR')}
     proprio = chave in MODULOS and chave != '31'
+    if pacote and not inicio:
+        acoes.update({'4':('revisar','CONFERIR CONFIGURAÇÃO'), '5':('reconfigurar','RECONFIGURAR PELO UBUNTU')})
     if proprio and not inicio:
         acoes.update({'4':('editar','ALTERAR PORTAS'), '5':('remover','REMOVER SERVIÇO'),
                       '6':('verificar','VERIFICAR ESCUTA E PROCESSO')})
+    if chave=='34' and not inicio:
+        acoes['4']=('editar','ALTERAR PORTAS OU DOMÍNIO')
+        acoes['7']=('publica','CONSULTAR CHAVE PÚBLICA')
     for n, (_, rotulo) in acoes.items():
         mostrar(f'[{n}] {rotulo}')
     mostrar('[0] VOLTAR')
@@ -314,14 +395,24 @@ def gerenciar(chave, inicio=False):
         return INVALIDA
     administrador()
     acao, nome_acao = acoes[op]
+    if acao=='revisar':
+        return revisar_pacote(chave)
+    if acao=='reconfigurar':
+        return reconfigurar_pacote(chave)
     if acao in ('editar','remover'):
         return modificar(chave, acao)
+    if acao=='publica':
+        return 'CHAVE PÚBLICA • '+chave_dns()
     if acao == 'verificar':
         return verificar_escuta(chave)
+    if chave=='33' and acao=='enable':
+        mostrar('A INTERFACE DA OPÇÃO 35 NÃO SOBREVIVE AO REINÍCIO. ATIVE SÓ SE A VPS RECRIAR tsbtun0.',33)
     if not confirmar(nome_acao + ' ' + nome + '? CONEXÕES PODEM SER INTERROMPIDAS.'):
         return CANCELADO
     if chave in MODULOS:
         conferir_servico(chave, unidade(chave))
+    if chave == '34' and acao in ('start','restart','enable'):
+        chave_dns()
     if chave == '17' and acao in ('start','restart','enable'):
         garantir_websocket()
     if chave == '33' and acao in ('start','restart','enable'):
@@ -364,7 +455,7 @@ def diagnostico_servicos():
                             resumo += ' • SHA-256 OK'
                             if portas and dados.get('ActiveState')=='active':
                                 pid = dados.get('MainPID','')
-                                ok = escutando(pid,portas[0]) and (chave!='33' or escutando(pid,portas[0],True))
+                                ok = escuta_modulo(chave,pid,portas[0])
                                 resumo += ' • ESCUTA OK' if ok else ' • ESCUTA NÃO CONFIRMADA'
             except (Falha,OSError,ValueError):
                 resumo = 'FALHA NA CONSULTA OU INTEGRIDADE'
@@ -431,7 +522,7 @@ GRUPOS = {
                          '4':'TRÁFEGO ACUMULADO', '5':'DATA E FUSO HORÁRIO','6':'TEMPO LIGADO'}, diagnostico),
     '7': ('DIAGNÓSTICOS', {'1':'RECURSOS DA VPS','3':'ALGORITMO TCP','4':'TRÁFEGO','6':'TEMPO LIGADO','7':'VERIFICAR SERVIÇOS E DEPENDÊNCIAS'}, diagnostico),
     '8': ('INÍCIO DOS SERVIÇOS', {k:v[0] for k,v in SERVICOS.items() if k not in ('1','2')}, lambda n: gerenciar(n,True)),
-    '9': ('SERVIÇOS E PROTOCOLOS', {k:v[0] for k,v in SERVICOS.items()}, gerenciar),
+    '9': ('SERVIÇOS E PROTOCOLOS', {k:v[0] for k,v in SERVICOS.items()} | {'35':'PREPARAR TUN LOCAL DO BTUN'}, gerenciar),
     '10': ('ATUALIZAÇÃO E INTEGRIDADE', {'1':'VERSÃO E SHA-256 LOCAL','2':'CATÁLOGO POR ARQUITETURA',
             '3':'CONFERIR ARQUIVOS EM binarios-v1','4':'COMO ATUALIZAR','5':'RESTAURAR VERSÃO ANTERIOR'}, arquivos)
 }
