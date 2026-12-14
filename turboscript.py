@@ -180,6 +180,7 @@ MODULOS = {
     '30': ('HCR', 'hcr-server', 'turboscript-hcr.service'),
     '31': ('BTUN • INSTALAÇÃO EXISTENTE', 'btun-server', 'btun-protocol.service'),
     '33': ('BTUN LOCAL • TUN E PAM', 'btun-server', 'turboscript-btun.service'),
+    '34': ('SLOWDNS LOCAL', 'SlowDNS', 'turboscript-slowdns.service'),
     '32': ('BADVPN UDPGW', 'badvpn-udpgw', 'turboscript-udpgw.service'),
 }
 PASTA = Path('/usr/local/lib/turboscript')
@@ -251,7 +252,17 @@ def porta(valor):
     return int(valor)
 
 
-def modelo(chave, escuta, destino=None):
+def dominio_dns(valor):
+    valor = valor.lower().removesuffix('.')
+    partes = valor.split('.')
+    if (len(valor)>253 or len(partes)<2 or partes[-1].isdigit() or
+            not all(re.fullmatch('[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?',p) for p in partes)):
+        raise Falha('DOMÍNIO INVÁLIDO.')
+    return valor
+
+
+def modelo(chave, escuta, destino=None, dominio=''):
+
     nome, arquivo, _ = MODULOS[chave]
     local = porta(str(escuta))
     if local < 1024 or chave == '31':
@@ -275,6 +286,10 @@ def modelo(chave, escuta, destino=None):
         if chave in LOCAIS:
             args = f'127.0.0.1:{local} 127.0.0.1:{ssh}'
     tls = ''
+    if chave == '34':
+        tls = f'LoadCredential=key:{PASTA}/slowdns.key\n'
+        args = (f'-udp 127.0.0.1:{local} -privkey-file ${{CREDENTIALS_DIRECTORY}}/key '
+                f'{dominio_dns(dominio)} 127.0.0.1:{ssh}')
     if chave == '14':
         tls = f'LoadCredential=cert:{PASTA}/xhttp.crt\nLoadCredential=key:{PASTA}/xhttp.key\n'
         args += ' --tls-cert ${CREDENTIALS_DIRECTORY}/cert --tls-key ${CREDENTIALS_DIRECTORY}/key'
@@ -321,7 +336,8 @@ def preparar(chave):
         requisitos_btun()
     local = porta(ler('PORTA LOCAL DE ESCUTA [1024–65535]'))
     alvo = None if chave in ('32','33') else porta(ler('PORTA SSH LOCAL [22]') or '22')
-    config = modelo(chave, local, alvo)
+    dominio = dominio_dns(ler('DOMÍNIO DO SERVIÇO LOCAL')) if chave=='34' else ''
+    config = modelo(chave, local, alvo, dominio)
     if not confirmar(f'INSTALAR {nome} EM 127.0.0.1:{local} SEM INICIAR?'):
         return CANCELADO
     seguro(UNIDADES, True)
@@ -339,6 +355,8 @@ def preparar(chave):
     if chave == '14':
         certificado_local(criar=True)
     dados = baixar(chave)
+    if chave=='34':
+        chave_dns(criar=True)
     criados = []
     try:
         for caminho, conteudo, modo in [(binario, dados, 0o755), (unidade_local, config, 0o644)]:
@@ -378,8 +396,9 @@ def conferir_servico(chave, estado):
             raise Falha('CONFIGURAÇÃO BTUN NÃO RECONHECIDA.')
     else:
         dados = fragmento.read_bytes()
+        dominio = dominio_unidade(dados) if chave=='34' else ''
         portas = re.findall(rb'127\.0\.0\.1:([0-9]+)', dados)
-        if len(portas) != (1 if chave == '32' else 2) or dados != modelo(chave, *(int(p) for p in portas)):
+        if len(portas) != (1 if chave == '32' else 2) or dados != modelo(chave, *(int(p) for p in portas), dominio=dominio):
             raise Falha('UNIDADE DIFERENTE DO MODELO DO GESTOR.')
         mostrar('ESCUTA LOCAL • 127.0.0.1:' + portas[0].decode())
     if not estado.get('ExecStart','').startswith('{ path=' + str(caminho) + ' ;'):
@@ -430,13 +449,17 @@ def escutando(pid, local, udp=False):
     return False
 
 
+def escuta_modulo(chave,pid,local):
+    return ((chave=='34' or escutando(pid,local))
+            and (chave not in ('33','34') or escutando(pid,local,udp=True)))
+
+
 def verificar_escuta(chave):
     portas = conferir_servico(chave, unidade(chave))
     for tentativa in range(12):
         dados = unidade(chave)
         pid = dados.get('MainPID','')
-        if (dados.get('ActiveState') == 'active' and escutando(pid,portas[0])
-                and (chave != '33' or escutando(pid,portas[0],udp=True))):
+        if (dados.get('ActiveState') == 'active' and escuta_modulo(chave,pid,portas[0])):
             return f'{MODULOS[chave][0]} • ATIVO EM 127.0.0.1:{portas[0]}'
         if dados.get('ActiveState') in ('failed','inactive'):
             break
@@ -455,7 +478,11 @@ def modificar(chave, acao):
     if acao == 'editar':
         local = porta(ler(f'PORTA LOCAL [{portas[0]}]') or str(portas[0]))
         ssh = None if chave in ('32','33') else porta(ler(f'PORTA SSH [{portas[1]}]') or str(portas[1]))
-        novo = modelo(chave, local, ssh)
+        dominio = ''
+        if chave == '34':
+            anterior = dominio_unidade(antigo)
+            dominio = ler(f'DOMÍNIO [{anterior}]') or anterior
+        novo = modelo(chave, local, ssh, dominio)
         if novo == antigo:
             return 'PORTAS INALTERADAS.'
         if local != portas[0]:
@@ -496,29 +523,34 @@ def modificar(chave, acao):
             os.replace(backup,caminho)
             comando('/usr/bin/systemctl','daemon-reload')
             raise
-    return 'SERVIÇO REMOVIDO.' + (' CERTIFICADO E CHAVE PRESERVADOS.' if chave=='14' else '')
+    return 'SERVIÇO REMOVIDO.' + (' CERTIFICADO E CHAVE PRESERVADOS.' if chave=='14' else ' CHAVES PRESERVADAS.' if chave=='34' else '')
 
 
 def porta_livre(chave, local):
-    for argumento in (['-Hltn','-Hlun'] if chave=='33' else ['-Hltn']):
+    for argumento in {'33':['-Hltn','-Hlun'],'34':['-Hlun']}.get(chave,['-Hltn']):
         if comando('/usr/bin/ss', argumento, 'sport = :'+str(porta(str(local)))):
             raise Falha('PORTA JÁ OCUPADA.')
 
 
-def requisitos_btun():
-    import json
+def base_btun():
     if not Path('/dev/net/tun').is_char_device():
         raise Falha('DISPOSITIVO TUN AUSENTE. CONSULTE O PROVEDOR DA VPS.')
     perfil = Path('/etc/pam.d/turboscript-btun')
     if not perfil.is_file() or not perfil.stat().st_size:
         raise Falha('FALTA O PERFIL PAM DEDICADO /etc/pam.d/turboscript-btun.')
     seguro(perfil)
+
+
+def requisitos_btun():
+    import json
+    base_btun()
     try:
         conta = pwd.getpwnam('ts-btun')
     except KeyError:
         raise Falha('FALTA A CONTA DE SERVIÇO ts-btun.') from None
     dono = Path('/sys/class/net/tsbtun0/owner')
-    if (not conta.pw_uid or not conta.pw_gid or not dono.is_file()
+    if (not conta.pw_uid or not conta.pw_gid or conta.pw_shell not in ('/usr/sbin/nologin','/sbin/nologin','/bin/false')
+            or not dono.is_file()
             or dono.read_text().strip() != str(conta.pw_uid)):
         raise Falha('A INTERFACE TUN PERSISTENTE tsbtun0 DEVE PERTENCER A ts-btun.')
     info = json.loads(comando('/usr/sbin/ip','-j','-4','addr','show','dev','tsbtun0'))
@@ -527,7 +559,85 @@ def requisitos_btun():
         raise Falha('A INTERFACE tsbtun0 DEVE ESTAR ATIVA COM 10.77.0.1/16.')
 
 
-VERSAO = '1.0.0-rc4'
+def dominio_unidade(dados):
+    trecho = re.search(rb'/key ([a-z0-9.-]+) 127\.0\.0\.1:',dados)
+    if not trecho:
+        raise Falha('DOMÍNIO DA UNIDADE INVÁLIDO.')
+    return dominio_dns(trecho[1].decode('ascii'))
+
+
+def chave_dns(criar=False):
+    """A chave privada X25519 nunca é passada em argumento nem escrita no log."""
+    path = PASTA/'slowdns.key'
+    if criar and not existe(path):
+        with tempfile.NamedTemporaryFile(dir=PASTA) as tmp:
+            tmp.write(os.urandom(32).hex().encode()+b'\n')
+            tmp.flush()
+            os.fchmod(tmp.fileno(),0o600)
+            os.link(tmp.name,path)
+    seguro(path)
+    if path.stat().st_mode & 0o077 or path.stat().st_size not in (64,65):
+        raise Falha('CHAVE LOCAL INSEGURA OU INVÁLIDA.')
+    privada = path.read_bytes().strip()
+    if not re.fullmatch(b'[a-f0-9]{64}',privada):
+        raise Falha('FORMATO DA CHAVE INVÁLIDO.')
+    # X25519 em PKCS#8 (RFC 8410). O OpenSSL recebe a chave somente pela entrada padrão.
+    der = bytes.fromhex('302e020100300506032b656e04220420'+privada.decode('ascii'))
+    resultado = subprocess.run(['/usr/bin/openssl','pkey','-inform','DER','-pubout','-outform','DER'],
+                               input=der,capture_output=True,env=AMBIENTE,cwd='/')
+    if (resultado.returncode or len(resultado.stdout)!=44 or
+            not resultado.stdout.startswith(bytes.fromhex('302a300506032b656e032100'))):
+        raise Falha('NÃO FOI POSSÍVEL VALIDAR A CHAVE X25519.')
+    return resultado.stdout[-32:].hex()
+
+
+def verificar_rotas(rotas):
+    import ipaddress
+    rede=ipaddress.ip_network('10.77.0.0/16')
+    for rota in rotas:
+        dst=rota.get('dst','default')
+        if dst not in ('default','0.0.0.0/0') and rede.overlaps(ipaddress.ip_network(dst,strict=False)):
+            raise Falha('A REDE 10.77.0.0/16 JÁ ESTÁ EM USO. NENHUMA INTERFACE CRIADA.')
+
+
+def preparar_tun():
+    import json
+    administrador()
+    base_btun()
+    interface=Path('/sys/class/net/tsbtun0')
+    if interface.exists():
+        requisitos_btun()
+        return 'INTERFACE TUN JÁ PREPARADA.'
+    verificar_rotas(json.loads(comando('/usr/sbin/ip','-j','-4','route','show','table','all')))
+    try:
+        usuario=pwd.getpwnam('ts-btun')
+    except KeyError:
+        usuario=None
+    if usuario is None:
+        mostrar('SERÁ CRIADA A CONTA DE SISTEMA ts-btun SEM SHELL. A CONTA SERÁ MANTIDA.')
+    elif (not usuario.pw_uid or not usuario.pw_gid or
+          usuario.pw_shell not in ('/usr/sbin/nologin','/sbin/nologin','/bin/false')):
+        raise Falha('CONTA DE SERVIÇO EXISTENTE INCOMPATÍVEL.')
+    if not confirmar('CRIAR tsbtun0 EM 10.77.0.1/16 ATÉ REINICIAR A VPS?'):
+        return CANCELADO
+    if usuario is None:
+        comando('/usr/sbin/useradd','--system','--no-create-home','--user-group','--home-dir',
+                '/nonexistent','--shell','/usr/sbin/nologin','ts-btun')
+        usuario=pwd.getpwnam('ts-btun')
+    uid=str(usuario.pw_uid)
+    comando('/usr/sbin/ip','tuntap','add','dev','tsbtun0','mode','tun','user',uid)
+    try:
+        comando('/usr/sbin/ip','addr','add','10.77.0.1/16','dev','tsbtun0')
+        comando('/usr/sbin/ip','link','set','dev','tsbtun0','up')
+        requisitos_btun()
+    except BaseException:
+        if (interface/'owner').read_text().strip()==uid:
+            comando('/usr/sbin/ip','tuntap','del','dev','tsbtun0','mode','tun')
+        raise
+    return 'TUN LOCAL PREPARADA. USE 09 → 33 PARA CONFIGURAR O BTUN.'
+
+
+VERSAO = '1.0.0-rc5'
 BIN = Path('/usr/local/bin')
 ALVO = BIN/'turboscript'
 ATALHO = BIN/'menu'
@@ -790,6 +900,8 @@ def verificar_ubuntu():
 
 
 def gerenciar(chave, inicio=False):
+    if chave=='35' and not inicio:
+        return preparar_tun()
     nome, servico, pacote = SERVICOS[chave]
     abrir(nome)
     dados = unidade(chave)
@@ -831,6 +943,8 @@ def gerenciar(chave, inicio=False):
     if proprio and not inicio:
         acoes.update({'4':('editar','ALTERAR PORTAS'), '5':('remover','REMOVER SERVIÇO'),
                       '6':('verificar','VERIFICAR ESCUTA E PROCESSO')})
+    if chave=='34' and not inicio:
+        acoes['7']=('publica','CONSULTAR CHAVE PÚBLICA')
     for n, (_, rotulo) in acoes.items():
         mostrar(f'[{n}] {rotulo}')
     mostrar('[0] VOLTAR')
@@ -845,12 +959,16 @@ def gerenciar(chave, inicio=False):
     acao, nome_acao = acoes[op]
     if acao in ('editar','remover'):
         return modificar(chave, acao)
+    if acao=='publica':
+        return 'CHAVE PÚBLICA • '+chave_dns()
     if acao == 'verificar':
         return verificar_escuta(chave)
     if not confirmar(nome_acao + ' ' + nome + '? CONEXÕES PODEM SER INTERROMPIDAS.'):
         return CANCELADO
     if chave in MODULOS:
         conferir_servico(chave, unidade(chave))
+    if chave == '34' and acao in ('start','restart','enable'):
+        chave_dns()
     if chave == '17' and acao in ('start','restart','enable'):
         garantir_websocket()
     if chave == '33' and acao in ('start','restart','enable'):
@@ -893,7 +1011,7 @@ def diagnostico_servicos():
                             resumo += ' • SHA-256 OK'
                             if portas and dados.get('ActiveState')=='active':
                                 pid = dados.get('MainPID','')
-                                ok = escutando(pid,portas[0]) and (chave!='33' or escutando(pid,portas[0],True))
+                                ok = escuta_modulo(chave,pid,portas[0])
                                 resumo += ' • ESCUTA OK' if ok else ' • ESCUTA NÃO CONFIRMADA'
             except (Falha,OSError,ValueError):
                 resumo = 'FALHA NA CONSULTA OU INTEGRIDADE'
@@ -960,7 +1078,7 @@ GRUPOS = {
                          '4':'TRÁFEGO ACUMULADO', '5':'DATA E FUSO HORÁRIO','6':'TEMPO LIGADO'}, diagnostico),
     '7': ('DIAGNÓSTICOS', {'1':'RECURSOS DA VPS','3':'ALGORITMO TCP','4':'TRÁFEGO','6':'TEMPO LIGADO','7':'VERIFICAR SERVIÇOS E DEPENDÊNCIAS'}, diagnostico),
     '8': ('INÍCIO DOS SERVIÇOS', {k:v[0] for k,v in SERVICOS.items() if k not in ('1','2')}, lambda n: gerenciar(n,True)),
-    '9': ('SERVIÇOS E PROTOCOLOS', {k:v[0] for k,v in SERVICOS.items()}, gerenciar),
+    '9': ('SERVIÇOS E PROTOCOLOS', {k:v[0] for k,v in SERVICOS.items()} | {'35':'PREPARAR TUN LOCAL DO BTUN'}, gerenciar),
     '10': ('ATUALIZAÇÃO E INTEGRIDADE', {'1':'VERSÃO E SHA-256 LOCAL','2':'CATÁLOGO POR ARQUITETURA',
             '3':'CONFERIR ARQUIVOS EM binarios-v1','4':'COMO ATUALIZAR','5':'RESTAURAR VERSÃO ANTERIOR'}, arquivos)
 }

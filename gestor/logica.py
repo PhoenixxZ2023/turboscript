@@ -1,4 +1,4 @@
-VERSAO = '1.0.0-rc4'
+VERSAO = '1.0.0-rc5'
 BIN = Path('/usr/local/bin')
 ALVO = BIN/'turboscript'
 ATALHO = BIN/'menu'
@@ -261,6 +261,8 @@ def verificar_ubuntu():
 
 
 def gerenciar(chave, inicio=False):
+    if chave=='35' and not inicio:
+        return preparar_tun()
     nome, servico, pacote = SERVICOS[chave]
     abrir(nome)
     dados = unidade(chave)
@@ -302,6 +304,8 @@ def gerenciar(chave, inicio=False):
     if proprio and not inicio:
         acoes.update({'4':('editar','ALTERAR PORTAS'), '5':('remover','REMOVER SERVIÇO'),
                       '6':('verificar','VERIFICAR ESCUTA E PROCESSO')})
+    if chave=='34' and not inicio:
+        acoes['7']=('publica','CONSULTAR CHAVE PÚBLICA')
     for n, (_, rotulo) in acoes.items():
         mostrar(f'[{n}] {rotulo}')
     mostrar('[0] VOLTAR')
@@ -316,12 +320,16 @@ def gerenciar(chave, inicio=False):
     acao, nome_acao = acoes[op]
     if acao in ('editar','remover'):
         return modificar(chave, acao)
+    if acao=='publica':
+        return 'CHAVE PÚBLICA • '+chave_dns()
     if acao == 'verificar':
         return verificar_escuta(chave)
     if not confirmar(nome_acao + ' ' + nome + '? CONEXÕES PODEM SER INTERROMPIDAS.'):
         return CANCELADO
     if chave in MODULOS:
         conferir_servico(chave, unidade(chave))
+    if chave == '34' and acao in ('start','restart','enable'):
+        chave_dns()
     if chave == '17' and acao in ('start','restart','enable'):
         garantir_websocket()
     if chave == '33' and acao in ('start','restart','enable'):
@@ -364,7 +372,7 @@ def diagnostico_servicos():
                             resumo += ' • SHA-256 OK'
                             if portas and dados.get('ActiveState')=='active':
                                 pid = dados.get('MainPID','')
-                                ok = escutando(pid,portas[0]) and (chave!='33' or escutando(pid,portas[0],True))
+                                ok = escuta_modulo(chave,pid,portas[0])
                                 resumo += ' • ESCUTA OK' if ok else ' • ESCUTA NÃO CONFIRMADA'
             except (Falha,OSError,ValueError):
                 resumo = 'FALHA NA CONSULTA OU INTEGRIDADE'
@@ -431,7 +439,7 @@ GRUPOS = {
                          '4':'TRÁFEGO ACUMULADO', '5':'DATA E FUSO HORÁRIO','6':'TEMPO LIGADO'}, diagnostico),
     '7': ('DIAGNÓSTICOS', {'1':'RECURSOS DA VPS','3':'ALGORITMO TCP','4':'TRÁFEGO','6':'TEMPO LIGADO','7':'VERIFICAR SERVIÇOS E DEPENDÊNCIAS'}, diagnostico),
     '8': ('INÍCIO DOS SERVIÇOS', {k:v[0] for k,v in SERVICOS.items() if k not in ('1','2')}, lambda n: gerenciar(n,True)),
-    '9': ('SERVIÇOS E PROTOCOLOS', {k:v[0] for k,v in SERVICOS.items()}, gerenciar),
+    '9': ('SERVIÇOS E PROTOCOLOS', {k:v[0] for k,v in SERVICOS.items()} | {'35':'PREPARAR TUN LOCAL DO BTUN'}, gerenciar),
     '10': ('ATUALIZAÇÃO E INTEGRIDADE', {'1':'VERSÃO E SHA-256 LOCAL','2':'CATÁLOGO POR ARQUITETURA',
             '3':'CONFERIR ARQUIVOS EM binarios-v1','4':'COMO ATUALIZAR','5':'RESTAURAR VERSÃO ANTERIOR'}, arquivos)
 }

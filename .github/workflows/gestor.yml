@@ -1,7 +1,7 @@
 name: Validar gestor no Ubuntu 22.04
 on:
   push:
-    branches: [entrega/gestor, entrega/protocolos, entrega/servicos, entrega/rc4]
+    branches: [entrega/gestor, entrega/protocolos, entrega/servicos, entrega/rc4, entrega/validacao]
 permissions:
   contents: read
 jobs:
@@ -31,16 +31,19 @@ jobs:
           import subprocess, tempfile
           from pathlib import Path
           import turboscript as t
+          Path('binarios').mkdir()
           with tempfile.TemporaryDirectory() as tmp:
-              for chave in ('7','13','14','17','30','32','33'):
+              for chave in ('7','13','14','17','30','32','33','34'):
                   if chave=='30' and t.os.uname().machine=='aarch64':
                       continue
                   assert t.unidade(chave)['LoadState']=='not-found'
-                  if chave not in t.LOCAIS:
-                      t.baixar(chave)
                   _,arquivo,servico=t.MODULOS[chave]
+                  if chave not in t.LOCAIS:
+                      alvo=Path('binarios')/arquivo
+                      alvo.write_bytes(t.baixar(chave))
+                      alvo.chmod(0o555)
                   unit=Path(tmp)/servico
-                  unit.write_bytes(t.modelo(chave,8443,22).replace(str(t.PASTA/arquivo).encode(),b'/usr/bin/true'))
+                  unit.write_bytes(t.modelo(chave,8443,22,'exemplo.test').replace(str(t.PASTA/arquivo).encode(),b'/usr/bin/true'))
                   subprocess.run(['systemd-analyze','verify',str(unit)],check=True)
           PY
       - name: Preparar contêiner descartável
@@ -57,3 +60,17 @@ jobs:
             -v "$PWD/turboscript.py:/work/turboscript.py:ro" \
             -v "$PWD/gestor/teste.py:/work/gestor/teste.py:ro" \
             gestor-ubuntu python3 -I -B /work/gestor/teste.py
+      - name: Conferir inicialização dos binários em contêineres descartáveis
+        run: |
+          falha=0
+          for chave in 13 14 30 32 33 34; do
+            if [ "$chave" = 30 ] && [ "$(uname -m)" = aarch64 ]; then continue; fi
+            timeout 30 docker run --rm --network none --read-only --cap-drop=ALL \
+              --security-opt=no-new-privileges --user 65534:65534 \
+              --pids-limit 64 --memory 256m --cpus 1 --tmpfs /tmp:rw,noexec,nosuid,size=8m \
+              -v "$PWD/binarios:/binarios:ro" \
+              -v "$PWD/turboscript.py:/work/turboscript.py:ro" \
+              -v "$PWD/gestor/verificar_execucao.py:/work/verificar_execucao.py:ro" \
+              gestor-ubuntu python3 -I -B /work/verificar_execucao.py "$chave" || falha=1
+          done
+          exit "$falha"
