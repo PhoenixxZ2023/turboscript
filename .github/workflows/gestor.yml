@@ -46,6 +46,12 @@ jobs:
                   unit.write_bytes(t.modelo(chave,8443,22,'exemplo.test').replace(str(t.PASTA/arquivo).encode(),b'/usr/bin/true'))
                   subprocess.run(['systemd-analyze','verify',str(unit)],check=True)
           PY
+      - name: Testar a entrega de credenciais usando um arquivo público
+        run: |
+          sudo systemd-run --wait --collect --quiet \
+            --property=DynamicUser=yes --property=NoNewPrivileges=yes \
+            --property=LoadCredential=exemplo:/etc/os-release \
+            /usr/bin/cmp /etc/os-release '${CREDENTIALS_DIRECTORY}/exemplo'
       - name: Preparar contêiner descartável
         run: |
           docker build -t gestor-ubuntu - <<'EOF'

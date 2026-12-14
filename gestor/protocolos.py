@@ -311,10 +311,10 @@ def modificar(chave, acao):
             dominio = ler(f'DOMÍNIO [{anterior}]') or anterior
         novo = modelo(chave, local, ssh, dominio)
         if novo == antigo:
-            return 'PORTAS INALTERADAS.'
+            return 'CONFIGURAÇÃO INALTERADA.'
         if local != portas[0]:
             porta_livre(chave,local)
-        pergunta = f'ALTERAR PORTAS DE {nome}?'
+        pergunta = f'APLICAR A NOVA CONFIGURAÇÃO DE {nome}?'
     else:
         pergunta = f'REMOVER A UNIDADE E O BINÁRIO DE {nome}?'
     if not confirmar(pergunta):
@@ -342,7 +342,7 @@ def modificar(chave, acao):
             atualizado = unidade(chave)
             if acao == 'editar':
                 conferir_servico(chave, atualizado)
-                return 'PORTAS ATUALIZADAS. SERVIÇO PARADO.'
+                return 'CONFIGURAÇÕES ATUALIZADAS. SERVIÇO PARADO.'
             if atualizado.get('LoadState') != 'not-found':
                 raise Falha('REMOÇÃO NÃO CONFIRMADA.')
             binario.unlink()
