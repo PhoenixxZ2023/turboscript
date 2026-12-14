@@ -89,7 +89,7 @@ turboscript --diagnostico
 
 **SSH_XHTTP** • A instalação cria um certificado autoassinado local válido por 365 dias. A chave fica em `/usr/local/lib/turboscript/xhttp.key` com permissão 0600. A remoção preserva a chave e o certificado. A renovação é manual.
 
-**PREPARAR TUN (35)** • Requer `/dev/net/tun` e perfil PAM dedicado configurado pelo administrador. Com confirmação, o gestor cria a conta de sistema sem shell se necessário e prepara a interface até a próxima reinicialização. Se a rede conflitar com uma rota IPv4, o gestor interrompe a operação. Uma interface existente é preservada. Em caso de falha, o gestor tenta remover a interface recém-criada e mantém a conta. A preparação não instala autenticação, NAT ou encaminhamento de tráfego. Após reiniciar, repita a opção **35** e inicie o serviço em **33**. Só habilite o início automático se outro mecanismo recriar a interface no boot.
+**PREPARAR TUN (35)** • Requer `/dev/net/tun` e [perfil PAM dedicado configurado pelo administrador](#pam-dedicado-ao-btun). Com confirmação, o gestor cria a conta de sistema sem shell se necessário e prepara a interface até a próxima reinicialização. Se a rede conflitar com uma rota IPv4, o gestor interrompe a operação. Uma interface existente é preservada. Em caso de falha, o gestor tenta remover a interface recém-criada e mantém a conta. A preparação não instala autenticação, NAT ou encaminhamento de tráfego. Após reiniciar, repita a opção **35** e inicie o serviço em **33**. Só habilite o início automático se outro mecanismo recriar a interface no boot.
 
 **BTUN LOCAL (33)** • Exige dispositivo TUN, conta de serviço sem privilégios `ts-btun`, perfil PAM dedicado `/etc/pam.d/turboscript-btun` compatível com essa conta e interface TUN persistente `tsbtun0`, ativa, pertencente à conta e com endereço 10.77.0.1/16. A opção verifica esses pré-requisitos antes da instalação. A escuta TCP e UDP não comprova login ou tráfego de clientes.
 
@@ -121,3 +121,27 @@ Repita a instalação usando o comando correspondente à nova versão. Quando o 
 ## **CRÉDITOS**
 
 Projeto baseado no PandaScript de [PandaHL001](https://t.me/PandaHL001) e no trabalho de Henry Chumo (@ChumoGH).
+
+## **PAM DEDICADO AO BTUN**
+
+**OPCIONAL • UBUNTU 22.04 COM SYSTEMD** — Após instalar o painel, execute o bloco abaixo como root antes de preparar a TUN. O pacote `pamtester` precisa estar disponível no APT. Use uma VPS descartável na primeira validação.
+
+```bash
+(
+  set -eu
+  arquivo=$(mktemp)
+  trap 'rm -f -- "$arquivo"' EXIT
+  curl -fsSL https://raw.githubusercontent.com/PhoenixxZ2023/turboscript/4834273f8ae28f7ae34192fbeea5ad690654edad/tools/pam_btun.py -o "$arquivo"
+  printf '%s  %s\n' '2d74534b792a10d9446431225f6b746bd76a2e8167a5c61b115232e1e8e620dc' "$arquivo" | sha256sum -c -
+  apt-get update
+  apt-get install -y --no-install-recommends pamtester
+  /usr/bin/python3 -I -B "$arquivo" instalar
+  systemctl is-active turboscript-btun-pam.socket
+)
+```
+
+**USO** — Aguarde `active`. Escolha **09 → 35** para preparar a TUN e **09 → 33** para o BTUN local. O BTUN continua local. O instalador preserva configurações diferentes e cria a conta de serviço `ts-btun` se necessário. O socket inicia com o sistema. A interface TUN precisa ser preparada novamente após reiniciar. Os dois painéis usam a mesma faixa de rede para a TUN. Teste um por vez em VPS separadas.
+
+**AUTENTICAÇÃO** — Use a senha Linux da conta criada pelo próprio painel, com grupo privado e sem grupos extras. O perfil `/etc/pam.d/turboscript-btun` encaminha a verificação por socket Unix exclusivo para um processo local temporário, executado como root. Ele valida o cadastro e exige autenticação e aprovação da conta pelo PAM local (`pam_unix`). Não há chave compartilhada, token HMAC ou alteração em `/etc/pam.d/sshd`. A senha deve ter de 1 a 511 bytes, sem quebra de linha. Bloquear uma conta impede novas autenticações. As sessões abertas continuam ativas.
+
+**DESATIVAR** — Pare primeiro o BTUN no painel. Execute `systemctl disable --now turboscript-btun-pam.socket` para bloquear novas verificações. Os perfis continuam instalados. Para reativar, execute `systemctl enable --now turboscript-btun-pam.socket`. A remoção do painel não remove este complemento.
