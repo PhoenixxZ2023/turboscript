@@ -1,0 +1,49 @@
+name: PAM do BTUN
+on:
+  push:
+    branches: [entrega/pam-btun]
+permissions:
+  contents: read
+jobs:
+  pam:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Testar perfil com contas descartáveis
+        run: |
+          docker build -t teste-pam - <<'EOF'
+          FROM ubuntu:22.04
+          RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3 passwd pamtester && mkdir /work && touch /work/descartavel
+          EOF
+          docker run --rm --network none --security-opt=no-new-privileges \
+            -v "$PWD/tools/pam_btun.py:/work/pam_btun.py:ro" \
+            -v "$PWD/tools/test_pam.sh:/work/test_pam.sh:ro" teste-pam bash /work/test_pam.sh
+      - name: Conferir ativação por socket na VM descartável do GitHub
+        if: runner.environment == 'github-hosted'
+        run: |
+          set -eu
+          before=$(sudo sha256sum /etc/pam.d/sshd)
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends pamtester
+          sudo /usr/bin/python3 -I -B tools/pam_btun.py instalar
+          sudo /usr/bin/python3 -I -B tools/pam_btun.py instalar
+          sudo /usr/bin/python3 -I -B - <<'PY'
+          import runpy, secrets, subprocess, pwd, pathlib
+          p=runpy.run_path('tools/pam_btun.py')
+          name='ts_pamcheck'
+          gh=p['NAME'].startswith('turbogh')
+          subprocess.run(['useradd','-M','-U','-d','/nonexistent','-s','/bin/false' if gh else '/usr/sbin/nologin','-c','TurboGH' if gh else 'TurboScript-v1 2099-01-01 ativa',name],check=True)
+          if gh:
+              record=pathlib.Path('/etc/adm-lite/userDIR') / name
+              record.parent.mkdir(parents=True,mode=0o700)
+              record.write_text(f'uid: {pwd.getpwnam(name).pw_uid}\ndata: 2099-01-01\n')
+          pw=secrets.token_hex(24)
+          subprocess.run(['chpasswd'],input=f'{name}:{pw}\n'.encode(),check=True)
+          for value,expected in [(pw,True),(pw+'x',False)]:
+              r=subprocess.run(['runuser','-u',p['USER'],'--','setpriv','--no-new-privs',p['TESTER'],p['NAME'],name,'authenticate','acct_mgmt'],input=(value+'\n').encode(),timeout=18)
+              assert (r.returncode == 0) == expected
+          print('OK systemd')
+          PY
+          test "$before" = "$(sudo sha256sum /etc/pam.d/sshd)"
