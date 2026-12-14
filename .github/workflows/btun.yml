@@ -6,7 +6,17 @@ permissions:
   contents: read
 jobs:
   btun:
-    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            arch: amd64
+            sha: c09f7570d6c1928fb6fa122f48245ff221ec4e24ff6ef70c6a069d546341df5a
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+            sha: a849319b6307915f314de2a7e9a493739615c59847a665ab01f662deb4d265ab
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -15,8 +25,8 @@ jobs:
       - name: Validar binário publicado
         run: |
           set -eu
-          curl -fsSL --retry 3 https://github.com/PhoenixxZ2023/turboscript/releases/download/binarios-v1/btun-server-amd64 -o /tmp/servidor-ci
-          echo 'c09f7570d6c1928fb6fa122f48245ff221ec4e24ff6ef70c6a069d546341df5a  /tmp/servidor-ci' | sha256sum -c -
+          curl -fsSL --retry 3 https://github.com/PhoenixxZ2023/turboscript/releases/download/binarios-v1/btun-server-${{ matrix.arch }} -o /tmp/servidor-ci
+          echo '${{ matrix.sha }}  /tmp/servidor-ci' | sha256sum -c -
           sudo install -D -m755 /tmp/servidor-ci /usr/local/lib/turboscript/btun-server
       - name: Preparar VM descartável
         if: runner.environment == 'github-hosted'
