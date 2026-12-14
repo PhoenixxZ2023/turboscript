@@ -1,0 +1,44 @@
+name: BTUN local com PAM e TUN
+on:
+  push:
+    branches: [validacao/btun-local]
+permissions:
+  contents: read
+jobs:
+  btun:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validar binário publicado
+        run: |
+          set -eu
+          curl -fsSL --retry 3 https://github.com/PhoenixxZ2023/turboscript/releases/download/binarios-v1/btun-server-amd64 -o /tmp/servidor-ci
+          echo 'c09f7570d6c1928fb6fa122f48245ff221ec4e24ff6ef70c6a069d546341df5a  /tmp/servidor-ci' | sha256sum -c -
+          sudo install -D -m755 /tmp/servidor-ci /usr/local/lib/turboscript/btun-server
+      - name: Preparar VM descartável
+        if: runner.environment == 'github-hosted'
+        run: |
+          set -eu
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends pamtester
+          sudo python3 -I -B tools/pam_btun.py instalar
+          test -c /dev/net/tun || sudo modprobe tun
+          sudo ip netns add btun-ci
+          sudo ip -n btun-ci link set lo up
+          sudo touch /run/btun-ci-vm
+          echo s | sudo ip netns exec btun-ci python3 -I -B -u tools/btun_ci.py setup
+          sudo systemctl daemon-reload
+          sudo systemctl start turboscript-btun
+      - name: Validar autenticação e tráfego de ida e volta
+        if: runner.environment == 'github-hosted'
+        run: |
+          sudo ip netns exec btun-ci python3 -I -B -u tools/btun_ci.py
+          sudo systemctl is-active turboscript-btun
+          sudo systemctl stop turboscript-btun
+      - name: Diagnóstico da VM
+        if: failure()
+        run: |
+          sudo journalctl --no-pager -u turboscript-btun -n 15
