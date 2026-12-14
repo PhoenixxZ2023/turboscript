@@ -1,4 +1,4 @@
-VERSAO = '1.0.0-rc3'
+VERSAO = '1.0.0-rc4'
 BIN = Path('/usr/local/bin')
 ALVO = BIN/'turboscript'
 ATALHO = BIN/'menu'
@@ -231,6 +231,7 @@ SERVICOS = {
     '8': ('V2RAY', 'v2ray.service', 'v2ray'),
     '9': ('XRAY • SERVIÇO EXISTENTE', 'xray.service', None),
     '10': ('SHADOWSOCKS', 'shadowsocks-libev.service', 'shadowsocks-libev'),
+    '15': ('SLOWDNS • SERVIÇO EXISTENTE', 'slowdns.service', None),
     '16': ('MULTIPLEXADOR SSLH', 'sslh.service', 'sslh'),
     '18': ('SOCKS5 • DANTE', 'danted.service', 'dante-server'),
     '24': ('FAIL2BAN', 'fail2ban.service', 'fail2ban'),
@@ -251,6 +252,14 @@ def unidade(chave):
     return dict(l.split('=', 1) for l in dados.splitlines() if '=' in l)
 
 
+def verificar_ubuntu():
+    if not Path('/etc/os-release').is_file():
+        raise Falha('DISTRIBUIÇÃO NÃO IDENTIFICADA.')
+    so = dict(l.split('=',1) for l in Path('/etc/os-release').read_text().splitlines() if '=' in l)
+    if so.get('ID','').strip('"') != 'ubuntu' or so.get('VERSION_ID','').strip('"') != '22.04':
+        raise Falha('INSTALAÇÃO DE PACOTES LIMITADA AO UBUNTU 22.04.')
+
+
 def gerenciar(chave, inicio=False):
     nome, servico, pacote = SERVICOS[chave]
     abrir(nome)
@@ -267,19 +276,15 @@ def gerenciar(chave, inicio=False):
             return preparar(chave)
         if dados.get('LoadState') == 'loaded':
             conferir_servico(chave, dados)
-    elif chave == '9':
+    elif chave in ('9','15'):
         if dados.get('LoadState') != 'loaded':
-            return 'XRAY NÃO INSTALADO. SOMENTE UNIDADES EXISTENTES.'
+            return nome + ' • SOMENTE UNIDADES EXISTENTES.'
     elif not pacote:
         return nome + ' • SOMENTE CONSULTA PARA PRESERVAR O ACESSO À VPS.'
     if dados.get('LoadState') == 'not-found':
         if inicio:
             return 'SERVIÇO AUSENTE.'
-        if not Path('/etc/os-release').is_file():
-            raise Falha('DISTRIBUIÇÃO NÃO IDENTIFICADA.')
-        so = dict(l.split('=',1) for l in Path('/etc/os-release').read_text().splitlines() if '=' in l)
-        if so.get('ID','').strip('"') != 'ubuntu' or so.get('VERSION_ID','').strip('"') != '22.04':
-            raise Falha('INSTALAÇÃO DE PACOTES LIMITADA AO UBUNTU 22.04.')
+        verificar_ubuntu()
         administrador()
         mostrar('O APT PODE ATIVAR O SERVIÇO E ABRIR PORTAS. REVISE A CONFIGURAÇÃO.', 33)
         if not confirmar('INSTALAR ' + nome + ' PELO APT DA VPS?'):
@@ -317,6 +322,8 @@ def gerenciar(chave, inicio=False):
         return CANCELADO
     if chave in MODULOS:
         conferir_servico(chave, unidade(chave))
+    if chave == '17' and acao in ('start','restart','enable'):
+        garantir_websocket()
     if chave == '33' and acao in ('start','restart','enable'):
         requisitos_btun()
     if chave == '14' and acao in ('start','restart','enable'):

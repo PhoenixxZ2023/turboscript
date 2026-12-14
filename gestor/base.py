@@ -27,6 +27,8 @@ dados = dados.replace("    if not cor:", """    texto = texto.replace('(SSH/SSL/
     if not cor:""")
 interface = parte('COR = sys.stdout', 'def pergunta_dias(')
 interface = '\n'.join(l for l in interface.splitlines() if 'BLOQUEADA =' not in l)
+locais = {k:(raiz/'gestor'/f).read_bytes() for k,f in [('7','ponte.py'),('17','websocket.py')]}
+cab += 'LOCAIS = ' + repr(locais) + '\n'
 resultado = cab + dados + interface + '\n\n' + parte('def verificar(', 'def opcao(') + (raiz/'gestor/protocolos.py').read_text() + '\n\n' + (raiz/'gestor/logica.py').read_text()
 compile(resultado, 'turboscript.py','exec')
 print(hashlib.sha256(resultado.encode()).hexdigest())

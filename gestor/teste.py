@@ -193,6 +193,88 @@ class Protocolos(unittest.TestCase):
             cmd.assert_called_once_with('/usr/bin/systemctl','start','turboscript-hcr.service')
 
 
+class Pontes(unittest.TestCase):
+    def test_unidades_locais(self):
+        for chave in ('7','17'):
+            dados = t.LOCAIS[chave]
+            self.assertIn('VERIFICADO', t.validar_binario(chave,dados))
+            self.assertRaises(t.Falha,t.validar_binario,chave,dados+b'!')
+            self.assertRaises(t.Falha,t.modelo,chave,8080,8080)
+            unidade = t.modelo(chave,8080,22)
+            self.assertIn(b'DynamicUser=yes',unidade)
+            self.assertIn(b'127.0.0.1:8080 127.0.0.1:22',unidade)
+            self.assertNotIn(b'0.0.0.0',unidade)
+            self.assertIn(chave,t.GRUPOS['9'][1])
+
+    def exercitar(self, chave):
+        import asyncio
+        import socket
+        import socketserver
+        import threading
+        import time
+
+        class Eco(socketserver.BaseRequestHandler):
+            def handle(self):
+                self.request.settimeout(3)
+                while True:
+                    dados=self.request.recv(4096)
+                    if not dados:
+                        break
+                    self.request.sendall(dados)
+
+        class Servidor(socketserver.ThreadingTCPServer):
+            daemon_threads = True
+
+        host='127.0.0.1'
+        with Servidor((host,0),Eco) as servidor, t.tempfile.TemporaryDirectory() as tmp:
+            threading.Thread(target=servidor.serve_forever,daemon=True).start()
+            self.addCleanup(servidor.shutdown)
+            with socket.socket() as s:
+                s.bind((host,0))
+                local=s.getsockname()[1]
+            path=Path(tmp)/t.MODULOS[chave][1]
+            path.write_bytes(t.LOCAIS[chave])
+            path.chmod(0o755)
+            args=[str(path), f'{host}:{local}', f'{host}:{servidor.server_address[1]}']
+            with subprocess.Popen(args, start_new_session=True) as proc:
+                try:
+                    for _ in range(80):
+                        if proc.poll() is not None or t.escutando(str(proc.pid),local):
+                            break
+                        time.sleep(.05)
+                    self.assertTrue(t.escutando(str(proc.pid),local))
+                    mensagem=b'TurboScript\x00\xff'
+                    if chave=='7':
+                        with socket.create_connection((host,local),timeout=4) as cliente:
+                            cliente.sendall(mensagem)
+                            cliente.shutdown(socket.SHUT_WR)
+                            self.assertEqual(cliente.makefile('rb').read(),mensagem)
+                    else:
+                        import websockets
+                        async def transmitir():
+                            async with websockets.connect(f'ws://{host}:{local}/',compression=None) as ws:
+                                await ws.send(mensagem)
+                                resposta=b''
+                                while len(resposta)<len(mensagem):
+                                    resposta+=await ws.recv()
+                                self.assertEqual(resposta,mensagem)
+                        asyncio.run(asyncio.wait_for(transmitir(),8))
+                finally:
+                    if proc.poll() is None:
+                        proc.terminate()
+                        try:
+                            proc.wait(timeout=3)
+                        except subprocess.TimeoutExpired:
+                            proc.kill()
+
+    def test_tcp_local(self):
+        self.exercitar('7')
+
+    @unittest.skipUnless(Path('/usr/bin/websockify').exists(),'Requer Websockify do Ubuntu')
+    def test_websocket_local(self):
+        self.exercitar('17')
+
+
 @unittest.skipUnless(Path('/.dockerenv').exists() and Path('/work/ambiente-descartavel').exists(),
                      'Exige o contêiner descartável de CI')
 class Integracao(unittest.TestCase):
