@@ -16,10 +16,37 @@ RELEASE = 'https://github.com/PhoenixxZ2023/turboscript/releases/download/binari
 LIMITE = 8 * 1024 * 1024
 
 
+HCR_URL = 'https://github.com/PhoenixxZ2023/TurboGH/releases/download/turbogh-9/HCR-'
+HCR_SHA = {'amd64':'573e189d458a2eb0277db7182e5b995b7e0ad1cb56ea39088cdd3aa0de8b3e24', 'arm64':'c1c2f584f1c3ce83623533f560ba5797e0417a367f9a2af70501dfa984b58871'}
+
+
+def atualizar_hcr():
+    def conferir():
+        estado = unidade('30')
+        conferir_servico('30', estado)
+        if estado.get('ActiveState') != 'inactive':
+            raise Falha('PARE O HCR ANTES DE ATUALIZAR.')
+    conferir()
+    if not confirmar('ATUALIZAR SOMENTE O HCR E MANTER AS PORTAS?'):
+        return CANCELADO
+    dados = baixar('30')
+    validar_binario('30', dados)
+    conferir()
+    destino = PASTA/MODULOS['30'][1]
+    with tempfile.TemporaryDirectory(dir=PASTA) as tmp:
+        novo = Path(tmp)/'HCR'
+        novo.write_bytes(dados)
+        novo.chmod(0o755)
+        os.replace(novo, destino)
+    return 'HCR ATUALIZADO. USE 01 PARA INICIAR.'
+
+
 def artefato(chave):
     if chave in LOCAIS:
         return MODULOS[chave][1], hashlib.sha256(LOCAIS[chave]).hexdigest()
     arch = {'x86_64':'amd64', 'aarch64':'arm64'}.get(os.uname().machine)
+    if chave == '30' and arch in HCR_SHA:
+        return 'HCR-'+arch, HCR_SHA[arch]
     nome = MODULOS[chave][1] + '-' + (arch or '?')
     digest = catalogo(MANIFESTO).get(nome)
     if not digest:
@@ -54,10 +81,11 @@ def baixar(chave):
     nome, _ = artefato(chave)
     try:
         cliente = urllib.request.build_opener(urllib.request.ProxyHandler({}), GitHub())
-        with cliente.open(RELEASE + nome, timeout=30) as resposta:
+        url = HCR_URL + nome.removeprefix('HCR-') if chave == '30' else RELEASE + nome
+        with cliente.open(url, timeout=30) as resposta:
             dados = resposta.read(LIMITE + 1)
     except (OSError, HTTPException) as erro:
-        raise Falha('FALHA AO BAIXAR A PUBLICAÇÃO binarios-v1.') from erro
+        raise Falha('FALHA AO BAIXAR O BINÁRIO DA PUBLICAÇÃO.') from erro
     mostrar(validar_binario(chave, dados))
     return dados
 
@@ -233,7 +261,12 @@ def conferir_servico(chave, estado):
     seguro(caminho)
     if caminho.stat().st_size > LIMITE or not caminho.stat().st_mode & 0o111:
         raise Falha('EXECUTÁVEL INVÁLIDO.')
-    mostrar(validar_binario(chave, caminho.read_bytes()))
+    conteudo = caminho.read_bytes()
+    if (chave == '30' and os.uname().machine == 'x86_64' and
+            hashlib.sha256(conteudo).hexdigest() == catalogo(MANIFESTO)['hcr-server-amd64']):
+        mostrar('HCR LEGADO VERIFICADO • PARE E ATUALIZE EM 09 → 30 → 07.')
+    else:
+        mostrar(validar_binario(chave, conteudo))
     if chave != '31':
         return tuple(int(p) for p in portas)
 

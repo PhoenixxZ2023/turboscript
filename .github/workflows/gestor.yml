@@ -1,7 +1,7 @@
 name: Validar gestor no Ubuntu 22.04
 on:
   push:
-    branches: [entrega/gestor, entrega/protocolos, entrega/servicos, entrega/rc4, entrega/validacao]
+    branches: [entrega/gestor, entrega/protocolos, entrega/servicos, entrega/rc4, entrega/validacao, entrega/hcr-compat1]
 permissions:
   contents: read
 jobs:
@@ -34,8 +34,6 @@ jobs:
           Path('binarios').mkdir()
           with tempfile.TemporaryDirectory() as tmp:
               for chave in ('7','13','14','17','30','32','33','34'):
-                  if chave=='30' and t.os.uname().machine=='aarch64':
-                      continue
                   assert t.unidade(chave)['LoadState']=='not-found'
                   _,arquivo,servico=t.MODULOS[chave]
                   if chave not in t.LOCAIS:
@@ -70,7 +68,6 @@ jobs:
         run: |
           falha=0
           for chave in 13 14 30 32 33 34; do
-            if [ "$chave" = 30 ] && [ "$(uname -m)" = aarch64 ]; then continue; fi
             timeout 30 docker run --rm --network none --read-only --cap-drop=ALL \
               --security-opt=no-new-privileges --user 65534:65534 \
               --pids-limit 64 --memory 256m --cpus 1 --tmpfs /tmp:rw,noexec,nosuid,size=8m \
