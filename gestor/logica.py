@@ -1,4 +1,4 @@
-VERSAO = '1.0.0-rc5'
+VERSAO = '1.0.0-rc6'
 BIN = Path('/usr/local/bin')
 ALVO = BIN/'turboscript'
 ATALHO = BIN/'menu'
@@ -380,6 +380,8 @@ def gerenciar(chave, inicio=False):
     if proprio and not inicio:
         acoes.update({'4':('editar','ALTERAR PORTAS'), '5':('remover','REMOVER SERVIÇO'),
                       '6':('verificar','VERIFICAR ESCUTA E PROCESSO')})
+    if chave=='30' and not inicio:
+        acoes['7']=('hcr','ATUALIZAR HCR')
     if chave=='34' and not inicio:
         acoes['4']=('editar','ALTERAR PORTAS OU DOMÍNIO')
         acoes['7']=('publica','CONSULTAR CHAVE PÚBLICA')
@@ -401,6 +403,8 @@ def gerenciar(chave, inicio=False):
         return reconfigurar_pacote(chave)
     if acao in ('editar','remover'):
         return modificar(chave, acao)
+    if acao=='hcr':
+        return atualizar_hcr()
     if acao=='publica':
         return 'CHAVE PÚBLICA • '+chave_dns()
     if acao == 'verificar':

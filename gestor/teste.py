@@ -53,13 +53,20 @@ class Protocolos(unittest.TestCase):
     def test_catalogo(self):
         with patch.object(t.os, 'uname') as uname:
             uname.return_value.machine = 'aarch64'
-            self.assertRaises(t.Falha, t.artefato, '30')
+            self.assertEqual(t.artefato('30')[0], 'HCR-arm64')
             self.assertEqual(t.artefato('31')[0], 'btun-server-arm64')
             uname.return_value.machine = 'x86_64'
             for k in t.MODULOS:
                 self.assertIn(k, t.GRUPOS['8'][1])
                 self.assertIn(k, t.GRUPOS['9'][1])
                 self.assertRaises(t.Falha, t.validar_binario, k, b'alterado')
+
+    def test_hcr(self):
+        with patch.object(t,'unidade',return_value={'ActiveState':'active'}) as estado, patch.object(t,'conferir_servico'), patch.object(t,'baixar',return_value=b'invalido') as baixar, patch.object(t,'confirmar',return_value=True):
+            self.assertRaises(t.Falha,t.atualizar_hcr)
+            baixar.assert_not_called()
+            estado.return_value={'ActiveState':'inactive'}
+            self.assertRaisesRegex(t.Falha,'SHA-256',t.atualizar_hcr)
 
     def test_apt_config(self):
         self.assertEqual(set(t.CONFIG_APT),{k for k,v in t.SERVICOS.items() if v[2]})

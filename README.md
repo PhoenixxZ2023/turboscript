@@ -1,6 +1,6 @@
 # **TURBOSCRIPT • GERENCIADOR DE VPS**
 
-**PORTUGUÊS DO BRASIL • UBUNTU 22.04 • 1.0.0-RC5**
+**PORTUGUÊS DO BRASIL • UBUNTU 22.04 • 1.0.0-RC6**
 
 **ESTA VERSÃO INSTALA O GESTOR LOCAL E ADMINISTRA CONTAS REAIS DO LINUX.** A opção **09** permite instalar Proxy Python, WebSocket, BHTTP, SSH_XHTTP, HCR, SlowDNS, BadVPN e BTUN local com os pré-requisitos descritos abaixo. Mantenha acesso ao console de recuperação. [Veja os testes no Ubuntu 22.04](https://github.com/PhoenixxZ2023/turboscript/actions/runs/49243012395).
 
@@ -15,8 +15,8 @@ Entre como administrador em uma VPS Ubuntu 22.04 com Python 3, `sha256sum`, cert
   set -e
   arquivo=$(mktemp)
   trap 'rm -f -- "$arquivo"' EXIT
-  wget -qO "$arquivo" https://raw.githubusercontent.com/PhoenixxZ2023/turboscript/a6f431bbffb266bf0a312f5cc4eba8f587a2be3a/turboscript.py
-  printf '%s  %s\n' 'ece7ea6829618fcf5cf25aae061f5a786ca8d2cd6a6303d3f20ac2d5e9106282' "$arquivo" | sha256sum -c -
+  wget -qO "$arquivo" https://raw.githubusercontent.com/PhoenixxZ2023/turboscript/4161e4a12a09d7e0b81cf6ecb72bb2e90bacf4ab/turboscript.py
+  printf '%s  %s\n' '37d17bb7912d95909fe18e7a0484ab5332ae92548456de63be5a08ee7f3d6983' "$arquivo" | sha256sum -c -
   /usr/bin/python3 -I -B "$arquivo" --instalar
 )
 ```
@@ -28,8 +28,8 @@ Entre como administrador em uma VPS Ubuntu 22.04 com Python 3, `sha256sum`, cert
   set -e
   arquivo=$(mktemp)
   trap 'rm -f -- "$arquivo"' EXIT
-  curl -fsSL -o "$arquivo" https://raw.githubusercontent.com/PhoenixxZ2023/turboscript/a6f431bbffb266bf0a312f5cc4eba8f587a2be3a/turboscript.py
-  printf '%s  %s\n' 'ece7ea6829618fcf5cf25aae061f5a786ca8d2cd6a6303d3f20ac2d5e9106282' "$arquivo" | sha256sum -c -
+  curl -fsSL -o "$arquivo" https://raw.githubusercontent.com/PhoenixxZ2023/turboscript/4161e4a12a09d7e0b81cf6ecb72bb2e90bacf4ab/turboscript.py
+  printf '%s  %s\n' '37d17bb7912d95909fe18e7a0484ab5332ae92548456de63be5a08ee7f3d6983' "$arquivo" | sha256sum -c -
   /usr/bin/python3 -I -B "$arquivo" --instalar
 )
 ```
@@ -72,12 +72,14 @@ turboscript --diagnostico
 | **14** | SSH_XHTTP com TLS local | AMD64 e ARM64 |
 | **15** | SlowDNS já instalado como `slowdns.service` | Conforme a instalação |
 | **17** | WebSocket local com Websockify | AMD64 e ARM64 |
-| **30** | HCR local | AMD64 |
+| **30** | HCR local | AMD64 e ARM64 |
 | **31** | BTUN já instalado | AMD64 e ARM64 |
 | **32** | BadVPN UDPGW local | AMD64 e ARM64 |
 | **33** | BTUN local com TUN e PAM preparados | AMD64 e ARM64 |
 | **34** | SlowDNS local | AMD64 e ARM64 |
 | **35** | Preparar a interface TUN do BTUN | AMD64 e ARM64 |
+
+**HCR** • O módulo 30 usa [TurboGH compat1](https://github.com/PhoenixxZ2023/TurboGH/releases/tag/turbogh-9) com SHA-256 fixado por arquitetura. Em uma instalação existente, atualize o gestor e entre em **09 → 30**. Pare o serviço com **02**, atualize com **07**, inicie com **01** e confira com **06**. As portas são preservadas. A parada interrompe sessões. O serviço continua local e sem TLS.
 
 **INSTALAÇÃO DOS MÓDULOS LOCAIS** • Escolha uma porta livre de 1024 a 65535. Para Proxy Python, WebSocket, BHTTP, SSH_XHTTP, SlowDNS e HCR, informe também a porta SSH local. Confirme com **S**. O gestor confere o SHA-256 e cria a unidade sem iniciar. Os programas Python das opções 07 e 17 vêm no instalador. Os binários independentes vêm do GitHub Releases. As unidades próprias escutam em **127.0.0.1**. Clientes externos não podem acessá-las diretamente.
 
