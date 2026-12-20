@@ -1,5 +1,8 @@
 name: Validar gestor no Ubuntu 22.04
 on:
+  pull_request:
+    branches: [main]
+    paths: ['gestor/**', 'turboscript.py', 'TurboScript-teste.py', '.github/workflows/gestor.yml']
   push:
     branches: [entrega/gestor, entrega/protocolos, entrega/servicos, entrega/rc4, entrega/validacao, entrega/hcr-compat1]
 permissions:
