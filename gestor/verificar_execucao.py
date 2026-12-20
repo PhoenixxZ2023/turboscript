@@ -4,6 +4,7 @@ from pathlib import Path
 import shlex
 import socket
 import ssl
+import struct
 import subprocess
 import sys
 import time
@@ -32,6 +33,32 @@ def verificar_xhttp(porta):
                         or len(entrada.read(tamanho))!=tamanho):
                     sys.exit('SSH_XHTTP NÃO ENVIOU SETTINGS INICIAL VÁLIDO')
     print('SSH_XHTTP • CERTIFICADO VALIDADO, ALPN H2 E SETTINGS CONFIRMADOS',flush=True)
+
+
+def verificar_udpgw(porta):
+    # src/udpgw.rs, e2e_echo_roundtrip_v4, em PhoenixxZ2023/badvpn-promax.
+    host='127.0.0.1'
+    with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as udp:
+        udp.bind((host,0))
+        udp.settimeout(4)
+        destino=socket.inet_aton(host)+struct.pack('!H',udp.getsockname()[1])
+        with socket.create_connection((host,porta),timeout=4) as tcp, tcp.makefile('rb') as entrada:
+            for conid,dados in ((257,bytes(range(32))),(258,bytes(range(240))*5)):
+                cabecalho=struct.pack('<BH',0,conid)+destino
+                quadro=cabecalho+dados
+                tcp.sendall(struct.pack('<H',len(quadro))+quadro)
+                recebido,origem=udp.recvfrom(2048)
+                if recebido!=dados or origem[0]!=host:
+                    sys.exit('UDPGW NÃO ENCAMINHOU O DATAGRAMA LOCAL INTACTO')
+                resposta=dados[::-1]
+                udp.sendto(resposta,origem)
+                tamanho=int.from_bytes(entrada.read(2),'little')
+                if tamanho!=len(quadro):
+                    sys.exit('UDPGW DEVOLVEU UM TAMANHO DE QUADRO INCORRETO')
+                retorno=entrada.read(tamanho)
+                if retorno[1:]!=cabecalho[1:]+resposta:
+                    sys.exit('UDPGW NÃO PRESERVOU DESTINO, CONEXÃO OU DADOS DA RESPOSTA')
+    print('UDPGW • DATAGRAMAS IPv4 DE 32 E 1200 BYTES EM IDA E VOLTA',flush=True)
 
 
 chave=sys.argv[1]
@@ -68,6 +95,8 @@ with subprocess.Popen(args,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL) 
             sys.exit('ESCUTA NÃO CONFIRMADA • '+chave)
         if chave=='14':
             verificar_xhttp(local)
+        elif chave=='32':
+            verificar_udpgw(local)
     finally:
         if processo.poll() is None:
             processo.terminate()
